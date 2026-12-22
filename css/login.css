@@ -1,0 +1,113 @@
+/* Estructura de la pantalla de login (colores, fuente y fondo están en estilos.css) */
+body {
+    margin: 0;
+    min-height: 100vh;
+    min-height: 100dvh;
+    /* Ajuste exacto en celulares */
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    align-items: center;
+    overflow: hidden;
+    /* Evita cualquier scroll */
+}
+
+/* Bloque central: logo, título y botón ordenados en columna */
+.container {
+    flex: 1;
+    /* Ocupa el espacio libre para centrar todo verticalmente */
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    padding: 20px;
+    width: 100%;
+    max-width: 400px;
+}
+
+/* Logo arriba del título */
+.logo-container {
+    margin-bottom: 24px;
+}
+
+.logo-iglesia {
+    width: 150px;
+    height: 150px;
+    object-fit: cover;
+    padding: 0;
+    border-radius: 50%;
+    border: 3px solid var(--arena);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+}
+
+/* Título */
+.title {
+    color: var(--arena);
+    text-align: center;
+    margin-top: 20px;
+    margin-bottom: 22px;
+}
+
+.title h1 {
+    font-size: 1rem;
+    font-weight: 700;
+    margin: 0;
+}
+
+.title h2 {
+    color: #f5e4d5;
+    font-size: 2rem;
+    font-weight: 700;
+}
+
+/* Botón de ingreso con Google */
+.btn-google {
+    background-color: var(--arena);
+    color: var(--cafe-muy-oscuro);
+    border: none;
+    border-radius: 10px;
+    padding: 13px 28px;
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.2s ease, transform 0.1s ease;
+}
+
+.btn-google:hover {
+    background-color: #bda27e;
+}
+
+.btn-google:active {
+    transform: scale(0.97);
+}
+
+/* Footer discreto abajo del todo */
+.footer {
+    width: 100%;
+    text-align: center;
+    padding: 16px 0 24px;
+    color: #f5e4d5;
+    opacity: 0.55;
+    font-size: 0.8rem;
+}
+
+.footer p {
+    margin: 0;
+}
+
+/* Ajuste para pantallas muy pequeñas (opcional) */
+@media (max-height: 600px) {
+    .logo-iglesia {
+        width: 120px;
+        height: 120px;
+    }
+
+    .logo-container {
+        margin-bottom: 16px;
+    }
+
+    .title {
+        margin-bottom: 20px;
+    }
+}

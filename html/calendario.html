@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calendario</title>
+    <link rel="stylesheet" href="../css/estilos.css">
+    <link rel="stylesheet" href="../css/calendario.css">
+</head>
+
+<body>
+    <main class="pantalla">
+
+        <!-- encabezado calendario -->
+        <header class="encabezado">
+            <h1>Calendario</h1>
+            <a class="boton" id="btn-nueva" href="nueva-actividad.html">+ Nueva actividad</a>
+        </header>
+
+        <!-- tarjeta del calendario -->
+        <section class="tarjeta" aria-label="Calendario del mes">
+            <div class="cal-cabecera">
+                <h2 id="titulo-mes"></h2>
+                <div class="cal-flechas">
+                    <button type="button" id="mes-anterior" aria-label="Mes anterior">&#8249;</button>
+                    <button type="button" id="mes-siguiente" aria-label="Mes siguiente">&#8250;</button>
+                </div>
+            </div>
+
+            <div class="cal-semana" aria-hidden="true">
+                <span>L</span><span>M</span><span>X</span><span>J</span><span>V</span><span>S</span><span>D</span>
+            </div>
+
+            <!-- los días los dibuja calendario.js -->
+            <div class="cal-dias" id="cal-dias"></div>
+
+            <p class="cal-cumples" id="cal-cumples" hidden></p>
+        </section>
+
+        <!-- lista de actividades -->
+        <h2 class="subtitulo" id="titulo-lista"></h2>
+        <div class="lista" id="lista-actividades"></div>
+
+    </main>
+
+    <!-- menú inferior (componente) -->
+    <nav id="nav-inferior" data-activa="calendario"></nav>
+
+    <script src="../js/navbar.js"></script>
+    <script src="../js/calendario.js"></script>
+</body>
+
+</html>

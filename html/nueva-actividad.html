@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nueva actividad</title>
+    <link rel="stylesheet" href="../css/estilos.css">
+    <link rel="stylesheet" href="../css/nueva-actividad.css">
+</head>
+
+<body>
+    <main class="pantalla">
+
+        <header class="encabezado">
+            <a class="volver" href="../html/calendario.html" aria-label="Volver al calendario">&#8592;</a>
+            <h1>Nueva actividad</h1>
+        </header>
+
+        <form class="tarjeta" id="form-actividad">
+
+            <!-- tipo de actividad: define qué campos se ven -->
+            <fieldset class="campo">
+                <legend>Tipo</legend>
+                <div class="tipos">
+                    <label><input type="radio" name="tipo" value="reunion" checked><span>Reunión</span></label>
+                    <label><input type="radio" name="tipo" value="vigilia"><span>Vigilia</span></label>
+                    <label><input type="radio" name="tipo" value="salida"><span>Salida</span></label>
+                </div>
+            </fieldset>
+
+            <div class="fila">
+                <div class="campo">
+                    <label for="fecha">Fecha</label>
+                    <input type="date" id="fecha" name="fecha" required>
+                </div>
+                <div class="campo" data-tipos="salida">
+                    <label for="hora">Hora</label>
+                    <input type="time" id="hora" name="hora" required>
+                </div>
+            </div>
+
+            <div class="fila">
+                <div class="campo" data-tipos="vigilia">
+                    <label for="hora-inicio">Hora inicio</label>
+                    <input type="time" id="hora-inicio" name="horaInicio" required>
+                </div>
+                <div class="campo" data-tipos="vigilia">
+                    <label for="hora-fin">Hora fin</label>
+                    <input type="time" id="hora-fin" name="horaFin" required>
+                </div>
+            </div>
+
+            <div class="campo" data-tipos="reunion vigilia">
+                <label for="tema">Tema</label>
+                <input type="text" id="tema" name="tema" placeholder="Ej. Identidad en Cristo" required>
+            </div>
+
+            <div class="campo" data-tipos="salida">
+                <label for="lugar">Lugar</label>
+                <input type="text" id="lugar" name="lugar" placeholder="Ej. Parque Central" required>
+            </div>
+
+            <div class="campo" data-tipos="salida">
+                <label for="encuentro">Punto de encuentro</label>
+                <input type="text" id="encuentro" name="encuentro" placeholder="Ej. Puerta de la iglesia" required>
+            </div>
+
+            <!-- los botones los dibuja nueva-actividad.js -->
+            <fieldset class="campo">
+                <legend>Encargados</legend>
+                <div class="chips" id="chips"></div>
+            </fieldset>
+
+            <button class="boton boton--ancho" type="submit" id="btn-guardar">Guardar reunión</button>
+        </form>
+
+    </main>
+
+    <nav id="nav-inferior" data-activa="calendario"></nav>
+
+    <script src="../js/navbar.js"></script>
+    <script src="../js/nueva-actividad.js"></script>
+</body>
+
+</html>
