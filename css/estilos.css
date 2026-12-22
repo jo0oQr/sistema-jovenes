@@ -1,0 +1,129 @@
+/* ===== Estilos globales: colores, base y menú inferior ===== */
+
+/* Colores de la paleta (se usan con var(--nombre) en todos los CSS) */
+:root {
+    --cafe-muy-oscuro: #1A120E;
+    /* fondo */
+    --cafe-oscuro: #3A2418;
+    /* tarjetas */
+    --cafe-medio: #6B4A2E;
+    /* acentos */
+    --arena: #A88462;
+    /* botones y textos secundarios */
+    --beige: #D5C4AE;
+    /* textos claros */
+    --gris-oscuro: #4A4A46;
+    /* bordes sutiles */
+
+    /* Fuente de toda la app (San Francisco en Apple) */
+    --fuente: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    background: var(--cafe-muy-oscuro);
+    color: var(--beige);
+    font-family: var(--fuente);
+}
+
+/* Contenedor de cada pantalla: ancho de teléfono, centrado */
+.pantalla {
+    max-width: 480px;
+    margin: 0 auto;
+    /* abajo queda espacio para que el menú fijo no tape el contenido */
+    padding: 20px 16px 90px;
+}
+
+/* Tarjeta reutilizable */
+.tarjeta {
+    background: var(--cafe-oscuro);
+    border: 1px solid var(--gris-oscuro);
+    border-radius: 16px;
+    padding: 16px;
+}
+
+/* Encabezado de pantalla: título y, si hace falta, un botón */
+.encabezado {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 16px;
+}
+
+.encabezado h1 {
+    font-size: 1.6rem;
+}
+
+/* Botón principal */
+.boton {
+    background: var(--arena);
+    color: var(--cafe-muy-oscuro);
+    border: none;
+    border-radius: 10px;
+    padding: 10px 14px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+/* Los botones usan la misma fuente que el resto */
+button {
+    font-family: inherit;
+}
+
+/* Foco visible para quien navega con teclado */
+button:focus-visible,
+a:focus-visible {
+    outline: 2px solid var(--beige);
+    outline-offset: 2px;
+}
+
+/* ===== Menú inferior (lo dibuja nav.js) ===== */
+.nav-inferior {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    display: flex;
+    justify-content: center;
+    background: var(--cafe-oscuro);
+    border-top: 1px solid var(--gris-oscuro);
+}
+
+.nav-inferior__contenido {
+    display: flex;
+    width: 100%;
+    max-width: 480px;
+}
+
+.nav-inferior a {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    padding: 10px 0 12px;
+    color: var(--arena);
+    text-decoration: none;
+    font-size: 0.75rem;
+}
+
+.nav-inferior a.activa {
+    color: var(--beige);
+    font-weight: 700;
+}
+
+.nav-inferior svg {
+    width: 22px;
+    height: 22px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}

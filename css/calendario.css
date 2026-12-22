@@ -1,0 +1,146 @@
+/* ===== Pantalla calendario ===== */
+
+.encabezado {
+    justify-content: space-between;
+}
+
+/* ----- cabecera del mes ----- */
+.cal-cabecera {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+}
+
+.cal-cabecera h2 {
+    font-size: 1.1rem;
+}
+
+.cal-flechas button {
+    background: none;
+    border: none;
+    color: var(--beige);
+    font-size: 1.6rem;
+    line-height: 1;
+    padding: 4px 10px;
+    cursor: pointer;
+}
+
+/* ----- días de la semana y cuadrícula ----- */
+.cal-semana,
+.cal-dias {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    /* 7 columnas iguales */
+    gap: 6px;
+    text-align: center;
+}
+
+.cal-semana span {
+    font-size: 0.75rem;
+    color: var(--arena);
+    padding-bottom: 6px;
+}
+
+/* ----- cada día ----- */
+.dia {
+    position: relative;
+    aspect-ratio: 1 / 1;
+    background: none;
+    border: 1px solid transparent;
+    border-radius: 12px;
+    color: var(--beige);
+    font-size: 0.95rem;
+    cursor: pointer;
+}
+
+.dia--vacio {
+    visibility: hidden;
+}
+
+/* los viernes vienen marcados */
+.dia--viernes {
+    background: var(--cafe-medio);
+    font-weight: 700;
+}
+
+/* actividad en un día que no es viernes */
+.dia--actividad {
+    border-color: var(--arena);
+}
+
+/* hoy */
+.dia--hoy {
+    box-shadow: 0 0 0 2px var(--beige) inset;
+}
+
+/* día seleccionado */
+.dia--seleccionado {
+    background: var(--arena);
+    color: var(--cafe-muy-oscuro);
+    font-weight: 700;
+}
+
+/* punto de cumpleaños */
+.dia--cumple::after {
+    content: "";
+    position: absolute;
+    bottom: 6px;
+    left: 50%;
+    width: 5px;
+    height: 5px;
+    margin-left: -2.5px;
+    border-radius: 50%;
+    background: var(--beige);
+}
+
+.dia--seleccionado.dia--cumple::after {
+    background: var(--cafe-muy-oscuro);
+}
+
+/* texto de cumpleaños bajo el calendario */
+.cal-cumples {
+    margin-top: 14px;
+    padding-top: 12px;
+    border-top: 1px solid var(--gris-oscuro);
+    font-size: 0.85rem;
+    color: var(--arena);
+}
+
+/* ----- lista de actividades ----- */
+.subtitulo {
+    font-size: 1rem;
+    color: var(--arena);
+    margin: 20px 0 10px;
+}
+
+.lista {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.actividad {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    width: 100%;
+    text-align: left;
+    color: var(--beige);
+    cursor: pointer;
+    font: inherit;
+}
+
+.actividad strong {
+    display: block;
+    margin-bottom: 4px;
+}
+
+.actividad small {
+    color: var(--arena);
+}
+
+.lista-vacia {
+    color: var(--arena);
+    font-size: 0.9rem;
+}

@@ -1,0 +1,123 @@
+/* ===== Pantalla nueva actividad ===== */
+
+.volver {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    background: var(--cafe-oscuro);
+    border: 1px solid var(--gris-oscuro);
+    border-radius: 12px;
+    color: var(--beige);
+    font-size: 1.3rem;
+    text-decoration: none;
+}
+
+/* ----- campos ----- */
+fieldset {
+    border: 0;
+    min-width: 0;
+}
+
+.campo {
+    margin-bottom: 14px;
+}
+
+.campo label,
+.campo legend {
+    display: block;
+    margin-bottom: 6px;
+    font-size: 0.85rem;
+    font-weight: 700;
+}
+
+.campo input[type="text"],
+.campo input[type="date"],
+.campo input[type="time"] {
+    width: 100%;
+    padding: 12px;
+    background: var(--cafe-muy-oscuro);
+    border: 1px solid var(--cafe-medio);
+    border-radius: 10px;
+    color: var(--beige);
+    font: inherit;
+    color-scheme: dark;
+    /* íconos del selector de fecha y hora en claro */
+}
+
+.campo input::placeholder {
+    color: var(--arena);
+}
+
+/* dos campos por línea si caben; si hay uno solo, ocupa todo el ancho */
+.fila {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    column-gap: 12px;
+}
+
+/* ----- selector de tipo ----- */
+.tipos {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    padding: 4px;
+    background: var(--cafe-muy-oscuro);
+    border: 1px solid var(--cafe-medio);
+    border-radius: 12px;
+}
+
+.tipos input {
+    position: absolute;
+    opacity: 0;
+}
+
+.tipos span {
+    display: block;
+    padding: 10px 0;
+    border-radius: 9px;
+    text-align: center;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--arena);
+    cursor: pointer;
+}
+
+.tipos input:checked+span {
+    background: var(--arena);
+    color: var(--cafe-muy-oscuro);
+}
+
+.tipos input:focus-visible+span {
+    outline: 2px solid var(--beige);
+}
+
+/* ----- encargados ----- */
+.chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.chip {
+    padding: 8px 14px;
+    background: var(--cafe-muy-oscuro);
+    border: 1px solid var(--cafe-medio);
+    border-radius: 999px;
+    color: var(--beige);
+    font-size: 0.85rem;
+    cursor: pointer;
+}
+
+.chip[aria-pressed="true"] {
+    background: var(--arena);
+    border-color: var(--arena);
+    color: var(--cafe-muy-oscuro);
+    font-weight: 600;
+}
+
+.boton--ancho {
+    width: 100%;
+    padding: 14px;
+    margin-top: 6px;
+}

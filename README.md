@@ -48,6 +48,13 @@ Uso sugerido (ajustable): fondo `#1A120E`, tarjetas `#3A2418`, botones y acentos
 
 Reglas de diseño: sin emojis, sin cambios de apariencia que no se hayan pedido, estilo sobrio.
 
+## Tipografía
+
+- Fuente única en toda la app: la del sistema de Apple (San Francisco).
+- Se define una sola vez en `estilos.css`, en la variable `--fuente`.
+- Regla: no escribir `font-family` en otros archivos CSS; usar `var(--fuente)`.
+- Las fuentes de respaldo son Segoe UI y Roboto, para Windows y Android.
+
 ## 5. Módulos
 
 ### 5.1 Jóvenes
