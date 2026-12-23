@@ -40,20 +40,72 @@ function crearNav() {
     const contenido = document.createElement("div");
     contenido.className = "nav-inferior__contenido";
 
+    const dot = document.createElement("span");
+    dot.className = "nav-dot";
+    dot.setAttribute("aria-hidden", "true");
+
+    function posicionarDot(enlace, sinAnimacion) {
+        if (!enlace) return;
+        if (sinAnimacion) {
+            dot.style.transition = "none";
+        }
+        const centro = enlace.offsetLeft + enlace.offsetWidth / 2;
+        dot.style.transform = "translateX(" + centro + "px)";
+        if (sinAnimacion) {
+            dot.offsetWidth; // fuerza reflujo antes de reactivar la transición
+            dot.style.transition = "";
+        }
+    }
+
+    let enlaceActivo = null;
+
     OPCIONES_NAV.forEach(function (op) {
         const enlace = document.createElement("a");
         enlace.href = op.href;
         if (op.id === activa) {
             enlace.classList.add("activa");
             enlace.setAttribute("aria-current", "page");
+            enlaceActivo = enlace;
         }
         enlace.innerHTML =
             '<svg viewBox="0 0 24 24" aria-hidden="true">' + op.icono + "</svg>" +
             "<span>" + op.texto + "</span>";
+
+        enlace.addEventListener("click", function (e) {
+            if (enlace.classList.contains("activa")) {
+                e.preventDefault();
+                return;
+            }
+            e.preventDefault();
+
+            if (enlaceActivo) {
+                enlaceActivo.classList.remove("activa");
+                enlaceActivo.removeAttribute("aria-current");
+            }
+            enlace.classList.add("activa");
+            enlace.setAttribute("aria-current", "page");
+            enlaceActivo = enlace;
+
+            posicionarDot(enlace, false);
+
+            const pantalla = document.querySelector(".pantalla");
+            if (pantalla) pantalla.classList.add("pantalla--saliendo");
+
+            setTimeout(function () {
+                location.href = enlace.href;
+            }, 260);
+        });
+
         contenido.appendChild(enlace);
     });
 
+    contenido.appendChild(dot);
     nav.appendChild(contenido);
+
+    posicionarDot(enlaceActivo, true);
+    window.addEventListener("resize", function () {
+        posicionarDot(enlaceActivo, true);
+    });
 }
 
 crearNav();

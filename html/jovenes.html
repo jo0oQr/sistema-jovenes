@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Jóvenes</title>
+    <link rel="stylesheet" href="../css/estilos.css">
+    <link rel="stylesheet" href="../css/jovenes.css">
+</head>
+
+<body>
+    <main class="pantalla">
+
+        <!-- barra superior de la app -->
+        <div class="barra-superior">
+            <img class="barra-superior__logo" src="../img/logo-iglesia.webp" alt="Logo El Arca">
+            <span class="barra-superior__nombre">El Arca Jóvenes</span>
+        </div>
+
+        <!-- encabezado jóvenes -->
+        <header class="encabezado">
+            <h1>Jóvenes</h1>
+        </header>
+
+        <!-- buscador -->
+        <div class="buscador">
+            <input type="search" id="buscar-joven" placeholder="Buscar joven..." aria-label="Buscar joven">
+        </div>
+
+        <!-- lista de jóvenes -->
+        <div class="lista" id="lista-jovenes"></div>
+
+        <!-- botón inferior para agregar -->
+        <button class="boton boton--ancho" type="button" id="btn-nuevo-joven">Nuevo joven</button>
+
+    </main>
+
+    <!-- menú inferior (componente) -->
+    <nav id="nav-inferior" data-activa="jovenes"></nav>
+
+    <script src="../js/navbar.js"></script>
+    <script src="../js/datos.js"></script>
+    <script src="../js/jovenes.js"></script>
+</body>
+
+</html>

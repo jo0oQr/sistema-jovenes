@@ -1,0 +1,91 @@
+/* ===== Pantalla jóvenes ===== */
+
+/* ----- buscador ----- */
+.buscador {
+    margin-bottom: 14px;
+}
+
+.buscador input {
+    width: 100%;
+    padding: 12px 14px;
+    background: var(--cafe-oscuro);
+    border: 1px solid var(--cafe-medio);
+    border-radius: 12px;
+    color: var(--beige);
+    font: inherit;
+}
+
+.buscador input::placeholder {
+    color: var(--arena);
+}
+
+.buscador input:focus-visible {
+    outline: 2px solid var(--beige);
+    outline-offset: 2px;
+}
+
+/* ----- lista de jóvenes ----- */
+.lista {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-bottom: 16px;
+}
+
+.joven {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+}
+
+.joven__info {
+    min-width: 0;
+}
+
+.joven__info strong {
+    display: block;
+    margin-bottom: 4px;
+    font-size: 0.98rem;
+}
+
+.joven__info small {
+    color: var(--arena);
+    font-size: 0.85rem;
+}
+
+/* ----- acciones por joven (editar / eliminar) ----- */
+.joven__acciones {
+    display: flex;
+    gap: 8px;
+    flex-shrink: 0;
+}
+
+.btn-accion {
+    padding: 7px 11px;
+    background: var(--cafe-muy-oscuro);
+    border: 1px solid var(--cafe-medio);
+    border-radius: 8px;
+    color: var(--beige);
+    font-size: 0.8rem;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.btn-accion--eliminar {
+    border-color: var(--gris-oscuro);
+    color: var(--arena);
+}
+
+.lista-vacia {
+    color: var(--arena);
+    font-size: 0.9rem;
+    text-align: center;
+    padding: 20px 0;
+}
+
+/* ----- botón nuevo joven ----- */
+.boton--ancho {
+    width: 100%;
+    padding: 14px;
+}

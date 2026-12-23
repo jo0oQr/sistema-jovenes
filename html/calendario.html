@@ -12,10 +12,20 @@
 <body>
     <main class="pantalla">
 
+        <!-- barra superior de la app -->
+        <div class="barra-superior">
+            <img class="barra-superior__logo" src="../img/logo-iglesia.webp" alt="Logo El Arca">
+            <span class="barra-superior__nombre">El Arca Jóvenes</span>
+        </div>
+
         <!-- encabezado calendario -->
         <header class="encabezado">
-            <h1>Calendario</h1>
-            <a class="boton" id="btn-nueva" href="nueva-actividad.html">+ Nueva actividad</a>
+            <div class="encabezado__titulo">
+                <h1>Calendario</h1>
+                <!-- subtítulo resumen dinámico del mes -->
+                <p class="resumen-mes" id="resumen-mes"></p>
+            </div>
+            <a class="boton" id="btn-nueva" href="nueva-actividad.html"> + Nueva actividad</a>
         </header>
 
         <!-- tarjeta del calendario -->
@@ -35,6 +45,22 @@
             <!-- los días los dibuja calendario.js -->
             <div class="cal-dias" id="cal-dias"></div>
 
+            <!-- leyenda del calendario -->
+            <div class="cal-leyenda" aria-label="Leyenda del calendario">
+                <span class="leyenda-item">
+                    <span class="leyenda-muestra leyenda-muestra--viernes" aria-hidden="true"></span>
+                    Viernes regular
+                </span>
+                <span class="leyenda-item">
+                    <span class="leyenda-muestra leyenda-muestra--actividad" aria-hidden="true"></span>
+                    Actividad
+                </span>
+                <span class="leyenda-item">
+                    <span class="leyenda-muestra leyenda-muestra--cumple" aria-hidden="true"></span>
+                    Cumpleaños
+                </span>
+            </div>
+
             <p class="cal-cumples" id="cal-cumples" hidden></p>
         </section>
 
@@ -48,6 +74,7 @@
     <nav id="nav-inferior" data-activa="calendario"></nav>
 
     <script src="../js/navbar.js"></script>
+    <script src="../js/datos.js"></script>
     <script src="../js/calendario.js"></script>
 </body>
 

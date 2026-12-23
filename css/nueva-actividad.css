@@ -33,6 +33,7 @@ fieldset {
 }
 
 .campo input[type="text"],
+.campo input[type="number"],
 .campo input[type="date"],
 .campo input[type="time"] {
     width: 100%;

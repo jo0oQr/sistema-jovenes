@@ -1,8 +1,15 @@
 // ===== Calendario =====
-// Listas de datos (después se llenan desde Firebase)
+// Listas de datos (cargadas desde datos.js)
 // Las fechas se guardan como texto "AAAA-MM-DD"
-const actividades = [];
-const jovenes = [];
+const actividades = obtenerActividades();
+const jovenes = obtenerJovenes();
+
+function actividadEnFecha(actividad, fecha) {
+    if (actividad.fechaFin) {
+        return fecha >= actividad.fecha && fecha <= actividad.fechaFin;
+    }
+    return actividad.fecha === fecha;
+}
 
 const MESES = ["Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio", "Julio",
     "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre"];
@@ -15,6 +22,7 @@ let diaSeleccionado = null;    // texto "AAAA-MM-DD" o null
 
 // ----- elementos del HTML -----
 const tituloMes = document.getElementById("titulo-mes");
+const resumenMes = document.getElementById("resumen-mes");
 const contDias = document.getElementById("cal-dias");
 const textoCumples = document.getElementById("cal-cumples");
 const tituloLista = document.getElementById("titulo-lista");
@@ -46,11 +54,33 @@ function dibujarDias() {
         boton.className = "dia";
         boton.textContent = d;
 
+        const tieneActividad = actividades.some(a => actividadEnFecha(a, fecha) && a.tipo !== "cumpleanos");
+        const tieneCumple = jovenes.some(j => j.nacimiento.slice(5) === fecha.slice(5))
+            || actividades.some(a => actividadEnFecha(a, fecha) && a.tipo === "cumpleanos");
+
         if (new Date(anio, mes, d).getDay() === 5) boton.classList.add("dia--viernes");
-        if (actividades.some(a => a.fecha === fecha)) boton.classList.add("dia--actividad");
-        if (jovenes.some(j => j.nacimiento.slice(5) === fecha.slice(5))) boton.classList.add("dia--cumple");
+        if (tieneActividad) boton.classList.add("dia--actividad");
+        if (tieneCumple) boton.classList.add("dia--cumple");
         if (d === hoy.getDate() && mes === hoy.getMonth() && anio === hoy.getFullYear()) boton.classList.add("dia--hoy");
         if (fecha === diaSeleccionado) boton.classList.add("dia--seleccionado");
+
+        // puntos debajo del número según el tipo de evento
+        if (tieneActividad || tieneCumple) {
+            const puntos = document.createElement("span");
+            puntos.className = "dia-puntos";
+            puntos.setAttribute("aria-hidden", "true");
+            if (tieneActividad) {
+                const pAct = document.createElement("span");
+                pAct.className = "dia-punto dia-punto--actividad";
+                puntos.appendChild(pAct);
+            }
+            if (tieneCumple) {
+                const pCumple = document.createElement("span");
+                pCumple.className = "dia-punto dia-punto--cumple";
+                puntos.appendChild(pCumple);
+            }
+            boton.appendChild(puntos);
+        }
 
         // al tocar un día: se selecciona (tocar de nuevo lo quita)
         boton.addEventListener("click", function () {
@@ -85,11 +115,11 @@ function dibujarLista() {
 
     let items;
     if (diaSeleccionado) {
-        items = actividades.filter(a => a.fecha === diaSeleccionado);
+        items = actividades.filter(a => actividadEnFecha(a, diaSeleccionado));
         tituloLista.textContent = "Actividades del " + Number(diaSeleccionado.slice(8)) + " de " + MESES[mes].toLowerCase();
     } else {
         const prefijo = anio + "-" + dos(mes + 1);
-        items = actividades.filter(a => a.fecha.startsWith(prefijo));
+        items = actividades.filter(a => a.fecha.startsWith(prefijo) || (a.fechaFin && a.fechaFin.startsWith(prefijo)));
         tituloLista.textContent = "Actividades de " + MESES[mes].toLowerCase();
     }
     items.sort((a, b) => a.fecha.localeCompare(b.fecha));
@@ -124,7 +154,24 @@ function dibujarLista() {
     });
 }
 
+// ----- subtítulo resumen del mes (mes/año, actividades y cumpleaños) -----
+function dibujarResumenMes() {
+    const prefijo = anio + "-" + dos(mes + 1);
+    const actividadesMes = actividades.filter(a =>
+        a.fecha.startsWith(prefijo) || (a.fechaFin && a.fechaFin.startsWith(prefijo))
+    );
+    const totalActividades = actividadesMes.filter(a => a.tipo !== "cumpleanos").length;
+    const totalCumples = jovenes.filter(j =>
+        Number(j.nacimiento.slice(5, 7)) === mes + 1
+    ).length + actividadesMes.filter(a => a.tipo === "cumpleanos").length;
+
+    const textoAct = totalActividades === 1 ? "1 actividad" : totalActividades + " actividades";
+    const textoCumplesMes = totalCumples + " cumpleaños";
+    resumenMes.textContent = MESES[mes] + " " + anio + " \u00B7 " + textoAct + " \u00B7 " + textoCumplesMes;
+}
+
 function dibujar() {
+    dibujarResumenMes();
     dibujarDias();
     dibujarCumples();
     dibujarLista();
