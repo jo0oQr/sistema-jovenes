@@ -6,6 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Jóvenes</title>
     <link rel="stylesheet" href="../css/estilos.css">
+    <link rel="stylesheet" href="../css/nueva-actividad.css">
     <link rel="stylesheet" href="../css/jovenes.css">
 </head>
 
@@ -27,6 +28,28 @@
         <div class="buscador">
             <input type="search" id="buscar-joven" placeholder="Buscar joven..." aria-label="Buscar joven">
         </div>
+
+        <!-- formulario para registrar o editar un joven -->
+        <form class="tarjeta" id="form-joven" hidden>
+            <h2 id="titulo-form">Nuevo joven</h2>
+            <div class="campo">
+                <label for="nombre">Nombre</label>
+                <input type="text" id="nombre" name="nombre" required>
+            </div>
+            <div class="campo">
+                <label for="apellido">Apellido</label>
+                <input type="text" id="apellido" name="apellido" required>
+            </div>
+            <div class="campo">
+                <label for="nacimiento">Fecha de cumpleaños (nacimiento)</label>
+                <input type="date" id="nacimiento" name="nacimiento" required>
+            </div>
+            <div class="form-botones">
+                <button class="boton boton--ancho" type="submit">Guardar joven</button>
+                <button class="boton boton--ancho" type="button" id="btn-cancelar">Cancelar</button>
+            </div>
+        </form>
+
 
         <!-- lista de jóvenes -->
         <div class="lista" id="lista-jovenes"></div>

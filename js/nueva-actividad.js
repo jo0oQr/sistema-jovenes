@@ -7,7 +7,7 @@ const form = document.getElementById("form-actividad");
 const botonGuardar = document.getElementById("btn-guardar");
 const contenedorChips = document.getElementById("chips");
 const NOMBRE_TIPO = {
-    reunion: "reunión",
+    reunion: "culto de jóvenes",
     vigilia: "vigilia",
     salida: "salida",
     discipulado: "discipulado",
@@ -15,7 +15,7 @@ const NOMBRE_TIPO = {
     cumpleanos: "cumpleaños"
 };
 const TITULO_TIPO = {
-    reunion: "Reunión",
+    reunion: "Culto de jóvenes",
     vigilia: "Vigilia",
     salida: "Salida",
     discipulado: "Discipulado",
@@ -46,7 +46,7 @@ if (jovenes.length === 0) {
         const chip = document.createElement("button");
         chip.type = "button";
         chip.className = "chip";
-        chip.textContent = joven.nombre;
+        chip.textContent = nombreCompleto(joven);
         chip.setAttribute("aria-pressed", "false");
         chip.addEventListener("click", function () {
             chip.setAttribute("aria-pressed", String(chip.getAttribute("aria-pressed") !== "true"));

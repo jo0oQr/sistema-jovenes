@@ -12,14 +12,28 @@ const JOVENES_INICIALES = [
     { id: 6, nombre: "Matías Pérez", nacimiento: "2005-01-12" }
 ];
 
+function nombreCompleto(joven) {
+    return (joven.nombre + " " + (joven.apellido || "")).trim();
+}
+
+function separarApellido(joven) {
+    if (joven.apellido !== undefined) return joven;
+    const partes = joven.nombre.trim().split(" ");
+    return {
+        ...joven,
+        nombre: partes.shift(),
+        apellido: partes.join(" ")
+    };
+}   
+
 function obtenerJovenes() {
     const guardado = localStorage.getItem(CLAVE_JOVENES);
     if (guardado === null) {
         localStorage.setItem(CLAVE_JOVENES, JSON.stringify(JOVENES_INICIALES));
-        return JOVENES_INICIALES.slice();
+        return JOVENES_INICIALES.map(separarApellido);
     }
     try {
-        return JSON.parse(guardado);
+        return JSON.parse(guardado).map(separarApellido);
     } catch (e) {
         return [];
     }

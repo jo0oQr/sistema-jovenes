@@ -23,12 +23,11 @@
             <fieldset class="campo">
                 <legend>Tipo de actividad</legend>
                 <div class="tipos">
-                    <label><input type="radio" name="tipo" value="reunion" checked><span>Reunión</span></label>
+                    <label><input type="radio" name="tipo" value="reunion" checked><span>Culto de jovenes</span></label>
                     <label><input type="radio" name="tipo" value="vigilia"><span>Vigilia</span></label>
                     <label><input type="radio" name="tipo" value="salida"><span>Salida</span></label>
                     <label><input type="radio" name="tipo" value="discipulado"><span>Discipulado</span></label>
                     <label><input type="radio" name="tipo" value="retiro"><span>Retiro</span></label>
-                    <label><input type="radio" name="tipo" value="cumpleanos"><span>Cumpleaños</span></label>
                 </div>
             </fieldset>
 
@@ -41,7 +40,7 @@
                     <label for="fecha-fin">Fecha fin</label>
                     <input type="date" id="fecha-fin" name="fechaFin" required>
                 </div>
-                <div class="campo" data-tipos="salida discipulado retiro cumpleanos">
+                <div class="campo" data-tipos="salida discipulado retiro">
                     <label for="hora">Hora</label>
                     <input type="time" id="hora" name="hora" required>
                 </div>
@@ -58,17 +57,12 @@
                 </div>
             </div>
 
-            <div class="campo" data-tipos="cumpleanos">
-                <label for="festejado">Cumpleañero/a</label>
-                <input type="text" id="festejado" name="festejado" placeholder="Ej. Sofía Díaz" required>
-            </div>
-
             <div class="campo" data-tipos="reunion vigilia discipulado retiro">
                 <label for="tema">Tema</label>
                 <input type="text" id="tema" name="tema" placeholder="Ej. Identidad en Cristo" required>
             </div>
 
-            <div class="campo" data-tipos="salida discipulado retiro cumpleanos">
+            <div class="campo" data-tipos="salida discipulado retiro">
                 <label for="lugar">Lugar</label>
                 <input type="text" id="lugar" name="lugar" placeholder="Ej. Parque Central" required>
             </div>
@@ -89,7 +83,7 @@
                 <div class="chips" id="chips"></div>
             </fieldset>
 
-            <button class="boton boton--ancho" type="submit" id="btn-guardar">Guardar reunión</button>
+            <button class="boton boton--ancho" type="submit" id="btn-guardar">Guardar culto de jovenes</button>
         </form>
 
     </main>

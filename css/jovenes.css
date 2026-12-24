@@ -89,3 +89,29 @@
     width: 100%;
     padding: 14px;
 }
+
+/* ----- botones del formulario: guardar y cancelar lado a lado ----- */
+.form-botones {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-top: 6px;
+}
+
+.form-botones .boton--ancho {
+    margin-top: 0;
+}
+
+/* ----- buscador fijo arriba ----- */
+.buscador {
+    position: sticky;
+    top: 0;
+    z-index: 5;
+    padding: 8px 0;
+    background: var(--cafe-muy-oscuro);
+}
+
+/* ----- separación entre el formulario y la lista ----- */
+#form-joven {
+    margin-bottom: 14px;
+}

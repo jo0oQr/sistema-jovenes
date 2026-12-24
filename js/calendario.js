@@ -104,7 +104,7 @@ function dibujarCumples() {
         return;
     }
     const partes = delMes.map(j =>
-        j.nombre + " (" + Number(j.nacimiento.slice(8)) + " " + MESES[mes].toLowerCase().slice(0, 3) + ")");
+        nombreCompleto(j) + " (" + Number(j.nacimiento.slice(8)) + " " + MESES[mes].toLowerCase().slice(0, 3) + ")");
     textoCumples.textContent = "Cumpleaños: " + partes.join(", ");
     textoCumples.hidden = false;
 }

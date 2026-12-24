@@ -9,12 +9,35 @@ const MESES_CORTO = ["ene", "feb", "mar", "abr", "may", "jun",
 const inputBuscar = document.getElementById("buscar-joven");
 const lista = document.getElementById("lista-jovenes");
 const btnNuevo = document.getElementById("btn-nuevo-joven");
+const form = document.getElementById("form-joven");
+const tituloForm = document.getElementById("titulo-form");
+const btnCancelar = document.getElementById("btn-cancelar");
+let idEditando = null; // null = joven nuevo
 
 function formatearFecha(fechaTexto) {
     if (!fechaTexto) return "";
     const partes = fechaTexto.split("-");
     const mes = MESES_CORTO[Number(partes[1]) - 1] || "";
     return Number(partes[2]) + " " + mes + " " + partes[0];
+}
+
+// Abre el formulario vacío (nuevo) o con los datos del joven (editar)
+function abrirFormulario(joven) {
+    form.reset();
+    idEditando = joven ? joven.id : null;
+    tituloForm.textContent = joven ? "Editar joven" : "Nuevo joven";
+    if (joven) {
+        form.elements.nombre.value = joven.nombre;
+        form.elements.apellido.value = joven.apellido;
+        form.elements.nacimiento.value = joven.nacimiento;
+    }
+    form.hidden = false;
+    window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function cerrarFormulario() {
+    form.hidden = true;
+    idEditando = null;
 }
 
 function dibujarLista() {
@@ -41,7 +64,7 @@ function dibujarLista() {
         info.className = "joven__info";
 
         const nombre = document.createElement("strong");
-        nombre.textContent = joven.nombre;
+        nombre.textContent = nombreCompleto(joven);
 
         const nacimiento = document.createElement("small");
         nacimiento.textContent = "Nacimiento: " + formatearFecha(joven.nacimiento);
@@ -57,7 +80,7 @@ function dibujarLista() {
         btnEditar.textContent = "Editar";
         btnEditar.addEventListener("click", function () {
             // Más adelante: abrir formulario de edición
-            console.log("Editar joven:", joven);
+            abrirFormulario(joven);
         });
 
         const btnEliminar = document.createElement("button");
@@ -70,6 +93,7 @@ function dibujarLista() {
                     return item.id !== joven.id;
                 });
                 guardarJovenes(jovenes);
+                if (idEditando === joven.id) cerrarFormulario();
                 dibujarLista();
             }
         });
@@ -83,8 +107,30 @@ function dibujarLista() {
 inputBuscar.addEventListener("input", dibujarLista);
 
 btnNuevo.addEventListener("click", function () {
-    // Más adelante: abrir formulario para agregar un nuevo joven
-    console.log("Nuevo joven");
+    abrirFormulario(null);
+});
+
+btnCancelar.addEventListener("click", cerrarFormulario);
+
+form.addEventListener("submit", function (e) {
+    e.preventDefault();
+    const datos = {
+        nombre: form.elements.nombre.value.trim(),
+        apellido: form.elements.apellido.value.trim(),
+        nacimiento: form.elements.nacimiento.value
+    };
+    if (!datos.nombre || !datos.apellido) return;
+
+    if (idEditando === null) {
+        jovenes.push({ id: Date.now(), ...datos });
+    } else {
+        jovenes = jovenes.map(function (j) {
+            return j.id === idEditando ? { ...j, ...datos } : j;
+        });
+    }
+    guardarJovenes(jovenes);
+    cerrarFormulario();
+    dibujarLista();
 });
 
 dibujarLista();
