@@ -107,3 +107,20 @@ function borrarRifa(id) {
         .filter(a => a.id !== id + 1 && a.id !== id + 2);
     localStorage.setItem(CLAVE_ACTIVIDADES, JSON.stringify(actividades));
 }
+
+// indica si una rifa está cerrada (manualmente o por fecha de fin)
+function estaRifaCerrada(rifa) {
+    if (rifa.cerrada) return true;
+    const hoy = new Date().toISOString().slice(0, 10);
+    const fechaLimite = rifa.ventaFin || rifa.fecha;
+    return Boolean(fechaLimite && hoy > fechaLimite);
+}
+
+// cierra o reabre una rifa manualmente
+function cambiarEstadoRifa(id, cerrada) {
+    const rifas = obtenerRifas().map(function (r) {
+        if (r.id !== id) return r;
+        return { ...r, cerrada: Boolean(cerrada) };
+    });
+    localStorage.setItem(CLAVE_RIFAS, JSON.stringify(rifas));
+}

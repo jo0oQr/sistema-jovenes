@@ -62,3 +62,250 @@
     --bs-dropdown-link-color: var(--beige);
     --bs-dropdown-link-hover-bg: var(--cafe-medio);
 }
+
+/* ===== Lista de rifas registradas ===== */
+.rifas-encabezado {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: 12px;
+}
+
+.rifas-encabezado__titulo {
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: var(--beige);
+    margin: 0;
+}
+
+.rifas-encabezado__conteo {
+    font-size: 0.85rem;
+    color: var(--arena);
+}
+
+.rifas-lista {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.rifas-vacio {
+    color: var(--arena);
+    font-size: 0.9rem;
+    margin: 0;
+}
+
+.rifa-card {
+    position: relative;
+    background-color: var(--cafe-oscuro);
+    border: 1px solid var(--cafe-medio);
+    border-radius: 16px;
+    padding: 16px 18px;
+    color: var(--beige);
+    transition: border-color 0.2s ease, transform 0.12s ease;
+}
+
+.rifa-card:hover {
+    border-color: var(--arena);
+}
+
+.rifa-card__enlace {
+    text-decoration: none;
+    color: inherit;
+}
+
+.rifa-card__enlace::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: 16px;
+}
+
+.rifa-card__superior {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+    margin-bottom: 4px;
+}
+
+.rifa-card__titulo {
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: var(--beige);
+    margin: 0;
+    line-height: 1.25;
+}
+
+.rifa-card__estado {
+    font-size: 0.78rem;
+    font-weight: 600;
+    padding: 3px 10px;
+    border-radius: 999px;
+    white-space: nowrap;
+    flex-shrink: 0;
+}
+
+.rifa-card__estado--activa {
+    background-color: var(--cafe-medio);
+    color: var(--beige);
+}
+
+.rifa-card__estado--cerrada {
+    background-color: var(--cafe-muy-oscuro);
+    color: var(--arena);
+    border: 1px solid var(--cafe-medio);
+}
+
+.rifa-card__sorteo {
+    font-size: 0.85rem;
+    color: var(--arena);
+    margin: 0 0 14px;
+}
+
+.rifa-card__progreso-texto {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.85rem;
+    margin-bottom: 6px;
+}
+
+.rifa-card__progreso-etiqueta {
+    color: var(--beige);
+    font-weight: 500;
+}
+
+.rifa-card__progreso-numeros {
+    color: var(--beige);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+}
+
+.rifa-card__barra {
+    width: 100%;
+    height: 6px;
+    border-radius: 999px;
+    background-color: var(--cafe-muy-oscuro);
+    overflow: hidden;
+    margin-bottom: 14px;
+}
+
+.rifa-card__barra-relleno {
+    height: 100%;
+    border-radius: 999px;
+    background-color: var(--arena);
+    transition: width 0.3s ease;
+}
+
+.rifa-card--cerrada .rifa-card__barra-relleno {
+    background-color: var(--cafe-medio);
+}
+
+.rifa-card__pie {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+}
+
+.rifa-card__venta {
+    font-size: 0.82rem;
+    color: var(--arena);
+}
+
+.rifa-card__acciones {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.rifa-card__flecha {
+    width: 18px;
+    height: 18px;
+    fill: none;
+    stroke: var(--arena);
+    stroke-width: 2.2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.rifa-card .dropdown {
+    position: relative;
+    z-index: 2;
+}
+
+.rifa-card__menu {
+    background: transparent;
+    border: none;
+    color: var(--arena);
+    padding: 2px 6px;
+    border-radius: 8px;
+    line-height: 1;
+    font-size: 1.1rem;
+    cursor: pointer;
+}
+
+.rifa-card__menu:hover {
+    color: var(--beige);
+    background-color: var(--cafe-medio);
+}
+
+/* ===== Pagos pendientes (rifa cerrada) ===== */
+.pendientes-titulo {
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--beige);
+    margin: 0 0 12px;
+}
+
+.pendientes-lista {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.pendiente-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    padding-top: 10px;
+    border-top: 1px solid var(--cafe-medio);
+}
+
+.pendiente-item:first-child {
+    padding-top: 0;
+    border-top: none;
+}
+
+.pendiente-item__info {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.pendiente-item__nombre {
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: var(--beige);
+}
+
+.pendiente-item__detalle {
+    font-size: 0.82rem;
+    color: var(--arena);
+}
+
+.pendiente-item__monto {
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: var(--beige);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+.pendientes-vacio {
+    font-size: 0.88rem;
+    color: var(--arena);
+    margin: 0;
+}

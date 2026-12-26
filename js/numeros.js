@@ -60,6 +60,7 @@ function guardarCambios() {
     localStorage.setItem(CLAVE_RIFAS, JSON.stringify(lista));
     pintarNumeros();
     dibujarResumen(); // actualiza los totales
+    dibujarPendientes();
     ventana.hide();
 }
 
@@ -116,3 +117,66 @@ function dibujarResumen() {
 }
 
 dibujarResumen();
+
+// ===== Pagos pendientes (cuando la rifa está cerrada) =====
+function dibujarPendientes() {
+    const seccion = document.getElementById("pagos-pendientes");
+    const lista = document.getElementById("lista-pendientes");
+    if (!rifa || !estaRifaCerrada(rifa)) {
+        seccion.classList.add("d-none");
+        return;
+    }
+
+    seccion.classList.remove("d-none");
+    lista.replaceChildren();
+
+    const pendientes = rifa.numeros.filter(v => v.pago === "Pendiente");
+    if (pendientes.length === 0) {
+        const vacio = document.createElement("p");
+        vacio.className = "pendientes-vacio";
+        vacio.textContent = "No hay pagos pendientes.";
+        lista.appendChild(vacio);
+        return;
+    }
+
+    // agrupa los números pendientes por comprador
+    const porComprador = new Map();
+    pendientes.forEach(function (venta) {
+        const nombre = (venta.comprador || "Sin nombre").trim();
+        const clave = nombre.toLowerCase();
+        if (!porComprador.has(clave)) {
+            porComprador.set(clave, { nombre: nombre, numeros: [] });
+        }
+        porComprador.get(clave).numeros.push(venta.numero);
+    });
+
+    porComprador.forEach(function (persona) {
+        persona.numeros.sort((a, b) => a - b);
+        const monto = persona.numeros.length * rifa.precio;
+        const etiquetaNumeros = persona.numeros.length === 1 ? "Número " : "Números ";
+
+        const item = document.createElement("div");
+        item.className = "pendiente-item";
+
+        const info = document.createElement("div");
+        info.className = "pendiente-item__info";
+
+        const nombreEl = document.createElement("span");
+        nombreEl.className = "pendiente-item__nombre";
+        nombreEl.textContent = persona.nombre;
+
+        const detalleEl = document.createElement("span");
+        detalleEl.className = "pendiente-item__detalle";
+        detalleEl.textContent = etiquetaNumeros + persona.numeros.join(", ");
+
+        const montoEl = document.createElement("span");
+        montoEl.className = "pendiente-item__monto";
+        montoEl.textContent = "$" + monto.toLocaleString("es-CL");
+
+        info.append(nombreEl, detalleEl);
+        item.append(info, montoEl);
+        lista.appendChild(item);
+    });
+}
+
+dibujarPendientes();
