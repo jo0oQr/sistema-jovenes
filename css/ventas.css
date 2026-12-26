@@ -1,13 +1,4 @@
-/* ===== Pantalla ventas: botones ===== */
-.btn-venta {
-    --bs-btn-bg: var(--arena);
-    --bs-btn-color: var(--cafe-oscuro);
-    --bs-btn-hover-bg: var(--beige);
-    --bs-btn-hover-color: var(--cafe-muy-oscuro);
-    --bs-btn-active-bg: var(--beige);
-    --bs-btn-active-color: var(--cafe-muy-oscuro);
-}
-
+/* ===== Pantalla ventas: tarjetas y listados ===== */
 body {
     line-height: normal;
 }
@@ -17,7 +8,148 @@ body {
     margin-bottom: 0;
 }
 
-.btn-venta{
-    font-weight: 600;
+/* Grid de las dos tarjetas superiores */
+.ventas-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-bottom: 24px;
 }
 
+/* Tarjeta inactiva (café oscuro) */
+.venta-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    text-align: left;
+    gap: 6px;
+    padding: 18px 16px;
+    border-radius: 16px;
+    border: 1px solid var(--cafe-medio);
+    background-color: var(--cafe-oscuro);
+    text-decoration: none;
+    color: var(--beige);
+    cursor: pointer;
+    transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, transform 0.12s ease;
+}
+
+.venta-card:hover {
+    border-color: var(--arena);
+}
+
+.venta-card:active {
+    transform: scale(0.98);
+}
+
+/* Tarjeta activa (arena) */
+.venta-card--activa {
+    background-color: var(--arena);
+    border-color: var(--arena);
+    color: var(--cafe-muy-oscuro);
+}
+
+.venta-card__icono {
+    width: 24px;
+    height: 24px;
+    margin-bottom: 6px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.9;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.venta-card__flecha {
+    position: absolute;
+    top: 18px;
+    right: 16px;
+    width: 18px;
+    height: 18px;
+    fill: none;
+    stroke: var(--arena);
+    stroke-width: 2.2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.venta-card--activa .venta-card__flecha {
+    stroke: var(--cafe-muy-oscuro);
+}
+
+.venta-card__titulo {
+    font-size: 1.05rem;
+    font-weight: 700;
+    line-height: 1.2;
+}
+
+.venta-card__sub {
+    font-size: 0.8rem;
+    opacity: 0.85;
+}
+
+/* Sección de listado */
+.ventas-seccion__titulo {
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--beige);
+    margin-bottom: 12px;
+}
+
+.ventas-lista {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+/* Cada fila del listado */
+.venta-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 16px;
+    border-radius: 16px;
+    border: 1px solid var(--cafe-medio);
+    background-color: var(--cafe-oscuro);
+    text-decoration: none;
+    color: var(--beige);
+    transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.venta-item:hover {
+    border-color: var(--arena);
+}
+
+.venta-item__info {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.venta-item__titulo {
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--beige);
+}
+
+.venta-item__detalle {
+    font-size: 0.82rem;
+    color: var(--arena);
+}
+
+.venta-item__flecha {
+    width: 18px;
+    height: 18px;
+    flex-shrink: 0;
+    fill: none;
+    stroke: var(--arena);
+    stroke-width: 2.2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.btn-venta {
+    background-color: #A88462;
+    color: black;
+}
