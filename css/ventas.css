@@ -1,0 +1,23 @@
+/* ===== Pantalla ventas: botones ===== */
+.btn-venta {
+    --bs-btn-bg: var(--arena);
+    --bs-btn-color: var(--cafe-oscuro);
+    --bs-btn-hover-bg: var(--beige);
+    --bs-btn-hover-color: var(--cafe-muy-oscuro);
+    --bs-btn-active-bg: var(--beige);
+    --bs-btn-active-color: var(--cafe-muy-oscuro);
+}
+
+body {
+    line-height: normal;
+}
+
+.encabezado h1 {
+    font-weight: 700;
+    margin-bottom: 0;
+}
+
+.btn-venta{
+    font-weight: 600;
+}
+

@@ -1,0 +1,64 @@
+/* ===== Rifa: casillas café ===== */
+.form-control,
+.form-control:focus {
+    background-color: var(--cafe-oscuro);
+    border-color: var(--cafe-medio);
+    color: var(--beige);
+}
+
+.form-control:focus {
+    border-color: var(--arena);
+    box-shadow: none;
+}
+
+.form-check-input {
+    background-color: var(--cafe-oscuro);
+    border-color: var(--arena);
+}
+
+.form-check-input:checked {
+    background-color: var(--cafe-medio);
+    border-color: var(--arena);
+}
+
+/* ===== Botones de números ===== */
+.btn-numero {
+    --bs-btn-color: var(--beige);
+    --bs-btn-bg: var(--cafe-oscuro);
+    --bs-btn-border-color: var(--cafe-medio);
+    --bs-btn-hover-color: var(--beige);
+    --bs-btn-hover-bg: var(--cafe-medio);
+    --bs-btn-active-color: var(--beige);
+    --bs-btn-active-bg: var(--cafe-medio);
+}
+
+/* ===== Ventana y números vendidos ===== */
+.modal-content { background: var(--cafe-muy-oscuro); border-color: var(--cafe-medio); }
+
+.form-select,
+.form-select:focus {
+    background-color: var(--cafe-oscuro);
+    border-color: var(--cafe-medio);
+    color: var(--beige);
+}
+
+.btn-numero.vendido {
+    background: var(--arena);
+    color: var(--cafe-muy-oscuro);
+}
+
+.btn-numero.pendiente {
+    border: 2px dashed var(--beige);
+}
+
+/* sin líneas divisorias en la ventana */
+.modal-header,
+.modal-footer {
+    border: none;
+}
+
+.dropdown-menu {
+    --bs-dropdown-bg: var(--cafe-oscuro);
+    --bs-dropdown-link-color: var(--beige);
+    --bs-dropdown-link-hover-bg: var(--cafe-medio);
+}

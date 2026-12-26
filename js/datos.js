@@ -58,3 +58,52 @@ function agregarActividad(actividad) {
     lista.push(actividad);
     localStorage.setItem(CLAVE_ACTIVIDADES, JSON.stringify(lista));
 }
+
+// ===== Rifas =====
+const CLAVE_RIFAS = "sj_rifas";
+
+function obtenerRifas() {
+    return JSON.parse(localStorage.getItem(CLAVE_RIFAS)) || [];
+}
+
+function agregarRifa(rifa) {
+    const lista = obtenerRifas();
+    lista.push(rifa);
+    localStorage.setItem(CLAVE_RIFAS, JSON.stringify(lista));
+}
+
+// cambia "2027-01-15" a "15-01-2027"
+function fechaCorta(fecha) {
+    return fecha.split("-").reverse().join("-");
+}
+
+// guarda una rifa (nueva o editada) y sus marcas del calendario
+function guardarRifa(rifa) {
+    const rifas = obtenerRifas();
+    const posicion = rifas.findIndex(r => r.id === rifa.id);
+    if (posicion === -1) rifas.push(rifa);
+    else rifas[posicion] = rifa;
+    localStorage.setItem(CLAVE_RIFAS, JSON.stringify(rifas));
+
+    const nombre = "Rifa " + fechaCorta(rifa.fecha);
+    // saca las marcas anteriores para no repetirlas
+    const actividades = obtenerActividades()
+        .filter(a => a.id !== rifa.id + 1 && a.id !== rifa.id + 2);
+    actividades.push(
+        { id: rifa.id + 1, tipo: "rifa", fecha: rifa.ventaInicio,
+          titulo: "Inicio de venta: " + nombre, detalle: "Se vende hasta el " + fechaCorta(rifa.ventaFin) },
+        { id: rifa.id + 2, tipo: "rifa", fecha: rifa.fecha,
+          titulo: nombre, detalle: "Premio: " + rifa.premio }
+    );
+    localStorage.setItem(CLAVE_ACTIVIDADES, JSON.stringify(actividades));
+}
+
+// borra una rifa y sus dos marcas del calendario
+function borrarRifa(id) {
+    const rifas = obtenerRifas().filter(r => r.id !== id);
+    localStorage.setItem(CLAVE_RIFAS, JSON.stringify(rifas));
+
+    const actividades = obtenerActividades()
+        .filter(a => a.id !== id + 1 && a.id !== id + 2);
+    localStorage.setItem(CLAVE_ACTIVIDADES, JSON.stringify(actividades));
+}
