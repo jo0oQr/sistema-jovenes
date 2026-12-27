@@ -106,3 +106,4 @@ tabRifas.addEventListener("click", () => seleccionarTipo("rifas"));
 tabPlatos.addEventListener("click", () => seleccionarTipo("platos"));
 
 dibujarRifasActivas();
+setInterval(dibujarRifasActivas, 30000);

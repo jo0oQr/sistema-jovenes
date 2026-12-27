@@ -39,16 +39,12 @@ function dibujarRifas() {
         return;
     }
 
-    const hoy = new Date().toISOString().slice(0, 10);
-
     cerradas.forEach(function (rifa) {
         const nombre = tituloRifa(rifa);
         const vendidos = Array.isArray(rifa.numeros) ? rifa.numeros.length : 0;
         const total = Number(rifa.cantidad) || 0;
         const porcentaje = total > 0 ? Math.min(100, Math.round((vendidos / total) * 100)) : 0;
-        const fechaLimite = rifa.ventaFin || rifa.fecha;
-        const vencida = Boolean(fechaLimite && hoy > fechaLimite);
-
+        const vencida = estaRifaVencida(rifa);
         const tarjeta = document.createElement("article");
         tarjeta.className = "rifa-card rifa-card--cerrada";
 
@@ -120,3 +116,4 @@ document.getElementById("btn-borrar").addEventListener("click", function () {
 });
 
 dibujarRifas();
+setInterval(dibujarRifas, 30000);

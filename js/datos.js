@@ -110,10 +110,15 @@ function borrarRifa(id) {
 
 // indica si una rifa está cerrada (manualmente o por fecha de fin)
 function estaRifaCerrada(rifa) {
-    if (rifa.cerrada) return true;
-    const hoy = new Date().toISOString().slice(0, 10);
+    return Boolean(rifa.cerrada) || estaRifaVencida(rifa);
+}
+
+// indica si ya pasó el fin de venta (fecha y hora local)
+function estaRifaVencida(rifa) {
     const fechaLimite = rifa.ventaFin || rifa.fecha;
-    return Boolean(fechaLimite && hoy > fechaLimite);
+    if (!fechaLimite) return false;
+    const limite = new Date(fechaLimite + "T" + (rifa.horaTermino || "23:59:59"));
+    return new Date() >= limite;
 }
 
 // cierra o reabre una rifa manualmente
