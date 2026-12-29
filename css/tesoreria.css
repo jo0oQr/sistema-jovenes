@@ -1,0 +1,240 @@
+/* ===== Pantalla tesorería: resumen general e ingresos por concepto ===== */
+.encabezado h1 {
+    font-weight: 700;
+    margin-bottom: 0;
+}
+
+/* Tarjeta de total general */
+.tesoreria-resumen {
+    border-color: var(--cafe-medio);
+    padding: 20px 18px;
+    margin-bottom: 24px;
+}
+
+.tesoreria-resumen__cabecera {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 6px;
+}
+
+.tesoreria-resumen__etiqueta {
+    display: block;
+    font-size: 0.9rem;
+    color: var(--arena);
+}
+
+.tesoreria-resumen__editar {
+    background: transparent;
+    border: 1px solid var(--cafe-medio);
+    border-radius: 999px;
+    color: var(--arena);
+    font-size: 0.78rem;
+    font-weight: 600;
+    padding: 3px 10px;
+    cursor: pointer;
+    transition: border-color 0.2s ease, color 0.2s ease;
+}
+
+.tesoreria-resumen__editar:hover {
+    border-color: var(--arena);
+    color: var(--beige);
+}
+
+.tesoreria-resumen__total {
+    font-size: 2.1rem;
+    font-weight: 700;
+    color: var(--beige);
+    line-height: 1.1;
+    margin: 0 0 16px;
+    font-variant-numeric: tabular-nums;
+}
+
+.tesoreria-resumen__form {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-bottom: 16px;
+}
+
+.tesoreria-resumen__input,
+.tesoreria-resumen__input:focus {
+    background-color: var(--cafe-muy-oscuro);
+    border-color: var(--cafe-medio);
+    color: var(--beige);
+    font-size: 1.15rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    box-shadow: none;
+}
+
+.tesoreria-resumen__input:focus {
+    border-color: var(--arena);
+}
+
+.tesoreria-resumen__form-acciones {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.tesoreria-resumen__btn-sec {
+    background: transparent;
+    border: 1px solid var(--cafe-medio);
+    border-radius: 10px;
+    color: var(--beige);
+    padding: 10px 14px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.tesoreria-resumen__btn-sec:hover {
+    border-color: var(--arena);
+}
+
+.tesoreria-resumen__desglose {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    padding-top: 16px;
+    border-top: 1px solid var(--cafe-medio);
+}
+
+.tesoreria-resumen__dato {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.tesoreria-resumen__sub {
+    font-size: 0.8rem;
+    color: var(--arena);
+}
+
+.tesoreria-resumen__valor {
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: var(--beige);
+    font-variant-numeric: tabular-nums;
+}
+
+.tesoreria-resumen__valor--pendiente {
+    color: var(--arena);
+}
+
+/* Sección de ingresos por concepto */
+.tesoreria-conceptos__titulo {
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: var(--beige);
+    margin: 0 0 14px;
+}
+
+.tesoreria-lista {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.concepto-card {
+    background-color: var(--cafe-oscuro);
+    border: 1px solid var(--cafe-medio);
+    border-radius: 16px;
+    padding: 16px 18px;
+}
+
+.concepto-card__superior {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 12px;
+    padding-bottom: 12px;
+    margin-bottom: 12px;
+    border-bottom: 1px solid var(--cafe-medio);
+}
+
+.concepto-card__titulo {
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: var(--beige);
+    margin: 0;
+}
+
+.concepto-card__total {
+    font-size: 1.15rem;
+    font-weight: 700;
+    color: var(--beige);
+    font-variant-numeric: tabular-nums;
+}
+
+.concepto-card__detalle {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px 12px;
+    font-size: 0.85rem;
+    color: var(--arena);
+    font-variant-numeric: tabular-nums;
+}
+
+.concepto-card--enlace {
+    display: block;
+    text-decoration: none;
+    color: inherit;
+    transition: border-color 0.2s ease;
+}
+
+.concepto-card--enlace:hover {
+    border-color: var(--arena);
+}
+
+.tesoreria-vacio {
+    font-size: 0.9rem;
+    color: var(--arena);
+    margin: 0;
+}
+
+/* Badge y detalle de pagos pendientes */
+.concepto-card__estado-pendiente {
+    font-size: 0.78rem;
+    font-weight: 600;
+    padding: 3px 10px;
+    border-radius: 999px;
+    background-color: var(--cafe-muy-oscuro);
+    border: 1px solid var(--cafe-medio);
+    color: var(--arena);
+    white-space: nowrap;
+}
+
+.pendiente-detalle-lista {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.pendiente-detalle-fila {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    font-size: 0.85rem;
+}
+
+.pendiente-detalle-fila__persona {
+    color: var(--beige);
+    font-weight: 500;
+}
+
+.pendiente-detalle-fila__numeros {
+    color: var(--arena);
+}
+
+.pendiente-detalle-fila__monto {
+    color: var(--arena);
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
