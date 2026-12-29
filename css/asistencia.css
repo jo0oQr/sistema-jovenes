@@ -1,0 +1,130 @@
+/* ===== Pantalla asistencia ===== */
+.volver {
+    color: var(--beige);
+    font-size: 1.4rem;
+    text-decoration: none;
+}
+
+.info {
+    color: var(--arena);
+    margin-bottom: 12px;
+}
+
+.bloque {
+    margin-bottom: 14px;
+}
+
+.bloque h2 {
+    font-size: 1rem;
+    margin-bottom: 8px;
+}
+
+.fila-asistencia {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--gris-oscuro);
+}
+
+.fila-asistencia select {
+    background: var(--cafe-muy-oscuro);
+    color: var(--beige);
+    border: 1px solid var(--cafe-medio);
+    border-radius: 8px;
+    padding: 8px;
+    font: inherit;
+}
+
+#form-asistencia .boton {
+    width: 100%;
+    margin-top: 14px;
+}
+
+#btn-asistencia {
+    width: 100%;
+}
+
+.boton-actividad {
+    width: 100%;
+    margin-bottom: 10px;
+}
+
+.boton-borrar {
+    background: none;
+    color: var(--beige);
+    border: 1px solid var(--arena);
+}
+
+/* ===== Ventana de jóvenes no inscritos ===== */
+.ventana {
+    margin: auto;
+    width: min(92vw, 400px);
+    padding: 16px;
+    background: var(--cafe-oscuro);
+    color: var(--beige);
+    border: 1px solid var(--gris-oscuro);
+    border-radius: 16px;
+}
+
+.ventana::backdrop {
+    background: rgba(0, 0, 0, 0.6);
+}
+
+.ventana h2 {
+    font-size: 1.05rem;
+    margin-bottom: 12px;
+}
+
+.ventana__fila {
+    display: flex;
+    gap: 8px;
+}
+
+.ventana input {
+    width: 100%;
+    background: var(--cafe-muy-oscuro);
+    color: var(--beige);
+    border: 1px solid var(--cafe-medio);
+    border-radius: 8px;
+    padding: 8px;
+    font: inherit;
+}
+
+.ventana ul {
+    list-style: none;
+    margin: 8px 0 12px;
+}
+
+.ventana li {
+    display: flex;
+    justify-content: space-between;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--gris-oscuro);
+}
+
+.ventana li button {
+    background: none;
+    border: none;
+    color: var(--arena);
+    cursor: pointer;
+}
+
+.ventana__fila .boton {
+    flex: 1;
+}
+
+#lista-no-inscritos {
+    list-style: none;
+}
+
+#lista-no-inscritos li {
+    padding: 6px 0;
+}
+
+/* botones de editar y borrar, uno al lado del otro */
+.botones {
+    display: flex;
+    gap: 10px;
+}

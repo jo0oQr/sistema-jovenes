@@ -6,6 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Nueva actividad</title>
     <link rel="stylesheet" href="../css/estilos.css">
+    <link rel="stylesheet" href="../css/asistencia.css">
     <link rel="stylesheet" href="../css/nueva-actividad.css">
 </head>
 
@@ -83,6 +84,11 @@
                 <div class="chips" id="chips"></div>
             </fieldset>
 
+            <div class="campo">
+                <button class="boton" type="button" id="btn-asistencia">Registrar asistencia</button>
+                <div id="lista-asistencia" hidden></div>
+            </div>
+
             <button class="boton boton--ancho" type="submit" id="btn-guardar">Guardar culto de jovenes</button>
         </form>
 
@@ -92,6 +98,7 @@
 
     <script src="../js/navbar.js"></script>
     <script src="../js/datos.js"></script>
+    <script src="../js/no-inscritos.js"></script>
     <script src="../js/nueva-actividad.js"></script>
 </body>
 

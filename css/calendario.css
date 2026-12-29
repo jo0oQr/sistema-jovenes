@@ -222,3 +222,8 @@
     color: var(--arena);
     font-size: 0.9rem;
 }
+
+/* tarjeta de cumpleaños: no se presiona */
+div.actividad {
+    cursor: default;
+}

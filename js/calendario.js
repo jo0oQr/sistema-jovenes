@@ -24,7 +24,6 @@ let diaSeleccionado = null;    // texto "AAAA-MM-DD" o null
 const tituloMes = document.getElementById("titulo-mes");
 const resumenMes = document.getElementById("resumen-mes");
 const contDias = document.getElementById("cal-dias");
-const textoCumples = document.getElementById("cal-cumples");
 const tituloLista = document.getElementById("titulo-lista");
 const lista = document.getElementById("lista-actividades");
 
@@ -96,17 +95,15 @@ function dibujarDias() {
     }
 }
 
-// ----- texto de cumpleaños del mes -----
-function dibujarCumples() {
-    const delMes = jovenes.filter(j => Number(j.nacimiento.slice(5, 7)) === mes + 1);
-    if (delMes.length === 0) {
-        textoCumples.hidden = true;
-        return;
-    }
-    const partes = delMes.map(j =>
-        nombreCompleto(j) + " (" + Number(j.nacimiento.slice(8)) + " " + MESES[mes].toLowerCase().slice(0, 3) + ")");
-    textoCumples.textContent = "Cumpleaños: " + partes.join(", ");
-    textoCumples.hidden = false;
+// ----- cumpleaños del mes, con el mismo formato que las actividades -----
+function cumplesDelMes() {
+    return jovenes
+        .filter(j => Number(j.nacimiento.slice(5, 7)) === mes + 1)
+        .map(j => ({
+            tipo: "cumple-joven",
+            fecha: fechaTexto(anio, mes, Number(j.nacimiento.slice(8))),
+            titulo: "Cumpleaños: " + nombreCompleto(j)
+        }));
 }
 
 // ----- lista de actividades (del mes, o del día seleccionado) -----
@@ -115,11 +112,13 @@ function dibujarLista() {
 
     let items;
     if (diaSeleccionado) {
-        items = actividades.filter(a => actividadEnFecha(a, diaSeleccionado));
+        items = actividades.filter(a => actividadEnFecha(a, diaSeleccionado))
+            .concat(cumplesDelMes().filter(c => c.fecha.slice(5) === diaSeleccionado.slice(5)));
         tituloLista.textContent = "Actividades del " + Number(diaSeleccionado.slice(8)) + " de " + MESES[mes].toLowerCase();
     } else {
         const prefijo = anio + "-" + dos(mes + 1);
-        items = actividades.filter(a => a.fecha.startsWith(prefijo) || (a.fechaFin && a.fechaFin.startsWith(prefijo)));
+        items = actividades.filter(a => a.fecha.startsWith(prefijo) || (a.fechaFin && a.fechaFin.startsWith(prefijo)))
+            .concat(cumplesDelMes());
         tituloLista.textContent = "Actividades de " + MESES[mes].toLowerCase();
     }
     items.sort((a, b) => a.fecha.localeCompare(b.fecha));
@@ -133,23 +132,47 @@ function dibujarLista() {
     }
 
     items.forEach(function (a) {
-        const tarjeta = document.createElement("button");
-        tarjeta.type = "button";
+        // los cumpleaños de los jóvenes son solo informativos (no se presionan)
+        const esCumple = a.tipo === "cumple-joven";
+        const tarjeta = document.createElement(esCumple ? "div" : "button");
+        if (!esCumple) tarjeta.type = "button";
         tarjeta.className = "tarjeta actividad";
 
         const texto = document.createElement("div");
         const titulo = document.createElement("strong");
         titulo.textContent = a.titulo;
         const detalle = document.createElement("small");
-        detalle.textContent = Number(a.fecha.slice(8)) + " " + MESES[mes].toLowerCase().slice(0, 3) + " - " + a.detalle;
+        detalle.textContent = Number(a.fecha.slice(8)) + " " + MESES[mes].toLowerCase().slice(0, 3) + (a.detalle ? " - " + a.detalle : "");
         texto.append(titulo, detalle);
 
         const flecha = document.createElement("span");
         flecha.textContent = "\u203A";
         flecha.setAttribute("aria-hidden", "true");
 
-        tarjeta.append(texto, flecha);
-        // Más adelante: abrir el detalle de la actividad
+        tarjeta.append(texto);
+        if (!esCumple) tarjeta.append(flecha);
+
+        // si la tarjeta es de una rifa, al presionarla se abre esa rifa (abierta o cerrada)
+        if (a.tipo === "rifa") {
+            const rifa = obtenerRifas().find(r => a.id === r.id + 1 || a.id === r.id + 2);
+            if (rifa) {
+                tarjeta.addEventListener("click", function () {
+                    location.href = "numeros.html?id=" + rifa.id;
+                });
+            }
+        }
+        // culto y vigilia: el título arriba y el tema abajo
+        if ((a.tipo === "reunion" || a.tipo === "vigilia") && a.tema) {
+            titulo.textContent = a.tipo === "reunion" ? "Culto de jóvenes" : "Vigilia";
+            detalle.textContent = Number(a.fecha.slice(8)) + " " + MESES[mes].toLowerCase().slice(0, 3) + " - Tema: " + a.tema;
+        }
+
+        // al presionar una actividad se abre su asistencia
+        if (["reunion", "vigilia", "salida", "discipulado", "retiro"].includes(a.tipo)) {
+            tarjeta.addEventListener("click", function () {
+                location.href = "asistencia.html?id=" + a.id;
+            });
+        }
         lista.appendChild(tarjeta);
     });
 }
@@ -173,7 +196,6 @@ function dibujarResumenMes() {
 function dibujar() {
     dibujarResumenMes();
     dibujarDias();
-    dibujarCumples();
     dibujarLista();
 }
 

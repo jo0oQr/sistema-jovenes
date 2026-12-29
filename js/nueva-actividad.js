@@ -55,6 +55,32 @@ if (jovenes.length === 0) {
     });
 }
 
+// Registrar asistencia: una fila por cada joven
+const listaAsistencia = document.getElementById("lista-asistencia");
+
+jovenes.forEach(function (joven) {
+    const fila = document.createElement("label");
+    fila.className = "fila-asistencia";
+
+    const nombre = document.createElement("span");
+    nombre.textContent = nombreCompleto(joven);
+
+    const selector = document.createElement("select");
+    selector.dataset.joven = joven.id;
+    selector.add(new Option("Sin marcar", ""));
+    ["Fue", "No fue", "Permiso"].forEach(estado => selector.add(new Option(estado)));
+
+    fila.append(nombre, selector);
+    listaAsistencia.appendChild(fila);
+});
+
+// al presionar el botón aparece la lista
+const botonAsistencia = document.getElementById("btn-asistencia");
+botonAsistencia.addEventListener("click", function () {
+    listaAsistencia.hidden = false;
+    botonAsistencia.hidden = true;
+});
+
 // Muestra solo los campos del tipo elegido (los ocultos no se validan ni se envían)
 function mostrarCampos() {
     const tipo = form.elements.tipo.value;
@@ -96,9 +122,20 @@ form.addEventListener("submit", function (e) {
     actividad.id = Date.now();
     actividad.encargados = Array.from(document.querySelectorAll('.chip[aria-pressed="true"]'))
         .map(function (chip) { return chip.textContent; });
+        actividad.asistencia = {};
+        listaAsistencia.querySelectorAll("select").forEach(function (s) {
+            if (s.value) actividad.asistencia[s.dataset.joven] = s.value;
+    });
     construirResumen(actividad);
-    agregarActividad(actividad);
-    location.href = "calendario.html";
+        function guardar(nombres) {
+        actividad.noInscritos = nombres;
+        agregarActividad(actividad);
+        location.href = "calendario.html";
+    }
+
+    // la pregunta aparece solo si se registró asistencia
+    if (Object.keys(actividad.asistencia).length > 0) preguntarNoInscritos([], guardar);
+    else guardar([]);
 });
 
 mostrarCampos();

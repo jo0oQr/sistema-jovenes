@@ -59,6 +59,22 @@ function agregarActividad(actividad) {
     localStorage.setItem(CLAVE_ACTIVIDADES, JSON.stringify(lista));
 }
 
+// guarda la asistencia dentro de su actividad
+function guardarAsistencia(id, asistencia) {
+    const lista = obtenerActividades().map(a => a.id === id ? { ...a, asistencia: asistencia } : a);
+    localStorage.setItem(CLAVE_ACTIVIDADES, JSON.stringify(lista));
+}
+
+function borrarActividad(id) {
+    const lista = obtenerActividades().filter(a => a.id !== id);
+    localStorage.setItem(CLAVE_ACTIVIDADES, JSON.stringify(lista));
+}
+
+function guardarNoInscritos(id, nombres) {
+    const lista = obtenerActividades().map(a => a.id === id ? { ...a, noInscritos: nombres } : a);
+    localStorage.setItem(CLAVE_ACTIVIDADES, JSON.stringify(lista));
+}
+
 // ===== Rifas =====
 const CLAVE_RIFAS = "sj_rifas";
 

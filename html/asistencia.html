@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Asistencia</title>
+    <link rel="stylesheet" href="../css/estilos.css">
+    <link rel="stylesheet" href="../css/asistencia.css">
+</head>
+
+<body>
+    <main class="pantalla">
+        <header class="encabezado">
+            <a class="volver" href="calendario.html" aria-label="Volver al calendario">&#8592;</a>
+            <h1 id="titulo">Asistencia</h1>
+        </header>
+
+        <p class="info" id="info"></p>
+
+        <section class="tarjeta bloque" id="bloque-encargados" hidden>
+            <h2>Encargados</h2>
+            <p id="encargados"></p>
+        </section>
+
+        <section class="tarjeta bloque">
+            <h2>Asistencia</h2>
+            <p class="info" id="resumen"></p>
+            <div id="lista-asistencia"></div>
+        </section>
+        <section class="tarjeta bloque" id="bloque-no-inscritos" hidden>
+            <h2>Jóvenes no inscritos que participaron</h2>
+            <ul id="lista-no-inscritos"></ul>
+        </section>
+
+        <div class="botones">
+            <button class="boton boton-actividad" type="button" id="btn-editar">Editar asistencia</button>
+            <button class="boton boton-actividad boton-borrar" type="button" id="btn-borrar">Borrar actividad</button>
+        </div>
+    </main>
+
+    <nav id="nav-inferior" data-activa="calendario"></nav>
+
+    <script src="../js/navbar.js"></script>
+    <script src="../js/datos.js"></script>
+    <script src="../js/no-inscritos.js"></script>
+    <script src="../js/asistencia.js"></script>
+</body>
+
+</html>
