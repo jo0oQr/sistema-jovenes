@@ -1,0 +1,79 @@
+/* ===== Pantalla crear usuario ===== */
+
+.usuario-card {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.usuario-correo {
+    font-size: 0.85rem;
+    color: var(--arena);
+    word-break: break-word;
+}
+
+.usuario-form {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.campo {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.campo__label {
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--beige);
+}
+
+.campo__input {
+    width: 100%;
+    padding: 12px 14px;
+    border-radius: 10px;
+    border: 1px solid var(--cafe-medio);
+    background: var(--cafe-muy-oscuro);
+    color: var(--beige);
+    font-family: inherit;
+    font-size: 1rem;
+    color-scheme: dark;
+    transition: border-color 0.2s ease;
+}
+
+.campo__input:focus {
+    outline: none;
+    border-color: var(--arena);
+}
+
+.usuario-mensaje {
+    min-height: 1.2em;
+    font-size: 0.85rem;
+    color: var(--arena);
+}
+
+.usuario-mensaje--error {
+    color: #e28b7b;
+}
+
+.usuario-btn {
+    width: 100%;
+    padding: 12px 16px;
+    font-size: 1rem;
+    transition: background-color 0.2s ease, transform 0.1s ease;
+}
+
+.usuario-btn:hover {
+    background: #bda27e;
+}
+
+.usuario-btn:active {
+    transform: scale(0.98);
+}
+
+.usuario-btn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}

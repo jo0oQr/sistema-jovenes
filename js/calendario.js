@@ -1,4 +1,33 @@
 // ===== Calendario =====
+import { auth, db } from "./firebase.js";
+import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { doc, getDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+const bienvenidaUsuario = document.getElementById("bienvenida-usuario");
+
+// Verifica sesión y que el usuario haya pasado por crear-usuario.html
+onAuthStateChanged(auth, async (user) => {
+    if (!user) {
+        window.location.href = "../index.html";
+        return;
+    }
+
+    try {
+        const snapUsuario = await getDoc(doc(db, "usuarios", user.uid));
+        if (!snapUsuario.exists()) {
+            window.location.href = "./crear-usuario.html";
+            return;
+        }
+
+        const datos = snapUsuario.data();
+        if (bienvenidaUsuario && datos.nombre) {
+            bienvenidaUsuario.textContent = "Bienvenid@ " + datos.nombre + "!";
+        }
+    } catch (error) {
+        console.error("Error al cargar perfil de usuario:", error);
+    }
+});
+
 // Listas de datos (cargadas desde datos.js)
 // Las fechas se guardan como texto "AAAA-MM-DD"
 const actividades = obtenerActividades();

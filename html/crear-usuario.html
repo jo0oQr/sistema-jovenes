@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Crear usuario</title>
+    <link rel="stylesheet" href="../css/estilos.css">
+    <link rel="stylesheet" href="../css/crear-usuario.css">
+</head>
+
+<body>
+    <main class="pantalla">
+
+        <!-- barra superior de la app -->
+        <div class="barra-superior">
+            <img class="barra-superior__logo" src="../assets/img/logo-iglesia.webp" alt="Logo El Arca">
+            <span class="barra-superior__nombre">El Arca Jóvenes</span>
+        </div>
+
+        <!-- encabezado -->
+        <header class="encabezado">
+            <h1>Crear usuario</h1>
+        </header>
+
+        <!-- tarjeta con el formulario -->
+        <section class="tarjeta usuario-card">
+            <p class="usuario-correo" id="correo-actual">Verificando sesión...</p>
+
+            <form id="form-usuario" class="usuario-form" novalidate>
+                <div class="campo">
+                    <label class="campo__label" for="nombre">Nombre</label>
+                    <input class="campo__input" type="text" id="nombre" name="nombre" autocomplete="given-name" required>
+                </div>
+
+                <div class="campo">
+                    <label class="campo__label" for="apellido">Apellido</label>
+                    <input class="campo__input" type="text" id="apellido" name="apellido" autocomplete="family-name">
+                </div>
+
+                <div class="campo">
+                    <label class="campo__label" for="fecha-nacimiento">Fecha de nacimiento</label>
+                    <input class="campo__input" type="date" id="fecha-nacimiento" name="fecha-nacimiento" required>
+                </div>
+
+                <p class="usuario-mensaje" id="mensaje-usuario" role="alert" aria-live="polite"></p>
+
+                <button type="submit" class="boton usuario-btn" id="btn-guardar">Guardar usuario</button>
+            </form>
+        </section>
+
+    </main>
+
+    <script type="module" src="../js/crear-usuario.js"></script>
+</body>
+
+</html>

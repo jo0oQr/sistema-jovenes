@@ -1,5 +1,16 @@
 /* ===== Pantalla calendario ===== */
 
+.barra-superior__bienvenida {
+    margin-left: auto;
+    color: var(--beige);
+    font-size: 0.85rem;
+    font-weight: 600;
+    text-align: right;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
 .encabezado {
     justify-content: space-between;
 }
