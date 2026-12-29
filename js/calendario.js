@@ -25,6 +25,8 @@ const tituloMes = document.getElementById("titulo-mes");
 const resumenMes = document.getElementById("resumen-mes");
 const contDias = document.getElementById("cal-dias");
 const tituloLista = document.getElementById("titulo-lista");
+const contadorLista = document.getElementById("contador-lista");
+const btnVerMes = document.getElementById("btn-ver-mes");
 const lista = document.getElementById("lista-actividades");
 
 // ----- utilidades -----
@@ -106,6 +108,44 @@ function cumplesDelMes() {
         }));
 }
 
+// ----- metadatos visuales por tipo de actividad -----
+const INFO_TIPO = {
+    reunion: { etiqueta: "Culto", clase: "actividad--reunion", icono: "usuarios" },
+    vigilia: { etiqueta: "Vigilia", clase: "actividad--vigilia", icono: "luna" },
+    salida: { etiqueta: "Salida", clase: "actividad--salida", icono: "pin" },
+    discipulado: { etiqueta: "Discipulado", clase: "actividad--discipulado", icono: "libro" },
+    retiro: { etiqueta: "Retiro", clase: "actividad--retiro", icono: "montana" },
+    rifa: { etiqueta: "Rifa", clase: "actividad--rifa", icono: "ticket" },
+    cumpleanos: { etiqueta: "Cumpleaños", clase: "actividad--cumple", icono: "pastel" },
+    "cumple-joven": { etiqueta: "Cumpleaños", clase: "actividad--cumple", icono: "pastel" }
+};
+
+function crearIconoSvg(nombre) {
+    const ns = "http://www.w3.org/2000/svg";
+    const svg = document.createElementNS(ns, "svg");
+    svg.setAttribute("viewBox", "0 0 24 24");
+    svg.setAttribute("aria-hidden", "true");
+
+    const rutas = {
+        usuarios: ["M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2", "M9 7a4 4 0 1 0 0-8 4 4 0 0 0 0 8z", "M23 21v-2a4 4 0 0 0-3-3.87", "M16 3.13a4 4 0 0 1 0 7.75"],
+        luna: ["M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"],
+        pin: ["M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z", "M12 10a2 2 0 1 0 0-4 2 2 0 0 0 0 4z"],
+        libro: ["M4 19.5A2.5 2.5 0 0 1 6.5 17H20", "M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"],
+        montana: ["M8 3l4 8 5-5 5 15H2L8 3z"],
+        ticket: ["M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z", "M13 5v2", "M13 17v2", "M13 11v2"],
+        pastel: ["M20 21v-8a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8", "M4 16s.5-1 2-1 2.5 2 4 2 2.5-2 4-2 2.5 2 4 2 2-1 2-1", "M2 21h20", "M12 11V7", "M12 4.5v.01"],
+        calendario: ["M8 2v4", "M16 2v4", "M3 10h18", "M5 4h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z"]
+    };
+
+    const listaRutas = rutas[nombre] || rutas.calendario;
+    listaRutas.forEach(d => {
+        const path = document.createElementNS(ns, "path");
+        path.setAttribute("d", d);
+        svg.appendChild(path);
+    });
+    return svg;
+}
+
 // ----- lista de actividades (del mes, o del día seleccionado) -----
 function dibujarLista() {
     lista.replaceChildren();
@@ -115,42 +155,110 @@ function dibujarLista() {
         items = actividades.filter(a => actividadEnFecha(a, diaSeleccionado))
             .concat(cumplesDelMes().filter(c => c.fecha.slice(5) === diaSeleccionado.slice(5)));
         tituloLista.textContent = "Actividades del " + Number(diaSeleccionado.slice(8)) + " de " + MESES[mes].toLowerCase();
+        btnVerMes.hidden = false;
     } else {
         const prefijo = anio + "-" + dos(mes + 1);
         items = actividades.filter(a => a.fecha.startsWith(prefijo) || (a.fechaFin && a.fechaFin.startsWith(prefijo)))
             .concat(cumplesDelMes());
         tituloLista.textContent = "Actividades de " + MESES[mes].toLowerCase();
+        btnVerMes.hidden = true;
     }
     items.sort((a, b) => a.fecha.localeCompare(b.fecha));
 
+    if (items.length > 0) {
+        contadorLista.textContent = items.length;
+        contadorLista.hidden = false;
+    } else {
+        contadorLista.hidden = true;
+    }
+
     if (items.length === 0) {
-        const vacio = document.createElement("p");
+        const vacio = document.createElement("div");
         vacio.className = "lista-vacia";
-        vacio.textContent = "No hay actividades programadas.";
+
+        const icono = document.createElement("div");
+        icono.className = "lista-vacia__icono";
+        icono.appendChild(crearIconoSvg("calendario"));
+
+        const textoPrincipal = document.createElement("strong");
+        textoPrincipal.textContent = diaSeleccionado
+            ? "Sin actividades para este día"
+            : "No hay actividades programadas";
+
+        const textoSecundario = document.createElement("span");
+        textoSecundario.textContent = "Tocá «+ Nueva actividad» para agendar una.";
+
+        vacio.append(icono, textoPrincipal, textoSecundario);
         lista.appendChild(vacio);
         return;
     }
 
     items.forEach(function (a) {
+        const info = INFO_TIPO[a.tipo] || { etiqueta: "Actividad", clase: "actividad--reunion", icono: "calendario" };
         // los cumpleaños de los jóvenes son solo informativos (no se presionan)
         const esCumple = a.tipo === "cumple-joven";
         const tarjeta = document.createElement(esCumple ? "div" : "button");
         if (!esCumple) tarjeta.type = "button";
-        tarjeta.className = "tarjeta actividad";
+        tarjeta.className = "actividad " + info.clase;
 
-        const texto = document.createElement("div");
+        // bloque de fecha a la izquierda
+        const fechaBox = document.createElement("div");
+        fechaBox.className = "actividad__fecha";
+        fechaBox.setAttribute("aria-hidden", "true");
+        const mesIndex = Number(a.fecha.slice(5, 7)) - 1;
+        const diaNum = document.createElement("span");
+        diaNum.className = "actividad__dia";
+        diaNum.textContent = Number(a.fecha.slice(8));
+        const mesCorto = document.createElement("span");
+        mesCorto.className = "actividad__mes";
+        mesCorto.textContent = (MESES[mesIndex] || MESES[mes]).slice(0, 3);
+        fechaBox.append(diaNum, mesCorto);
+
+        // cuerpo central con etiqueta, título y detalle
+        const cuerpo = document.createElement("div");
+        cuerpo.className = "actividad__cuerpo";
+
+        const meta = document.createElement("div");
+        meta.className = "actividad__meta";
+        const etiqueta = document.createElement("span");
+        etiqueta.className = "actividad__etiqueta";
+        etiqueta.append(crearIconoSvg(info.icono), document.createTextNode(info.etiqueta));
+        meta.appendChild(etiqueta);
+
         const titulo = document.createElement("strong");
-        titulo.textContent = a.titulo;
+        titulo.className = "actividad__titulo";
+        titulo.textContent = esCumple ? a.titulo.replace(/^Cumpleaños:\s*/i, "") : a.titulo;
+
         const detalle = document.createElement("small");
-        detalle.textContent = Number(a.fecha.slice(8)) + " " + MESES[mes].toLowerCase().slice(0, 3) + (a.detalle ? " - " + a.detalle : "");
-        texto.append(titulo, detalle);
+        detalle.className = "actividad__detalle";
+        let textoDetalle = a.detalle || "";
 
-        const flecha = document.createElement("span");
-        flecha.textContent = "\u203A";
-        flecha.setAttribute("aria-hidden", "true");
+        // culto y vigilia: el título arriba y el tema abajo
+        if ((a.tipo === "reunion" || a.tipo === "vigilia") && a.tema) {
+            titulo.textContent = a.tipo === "reunion" ? "Culto de jóvenes" : "Vigilia";
+            textoDetalle = "Tema: " + a.tema;
+        } else if (esCumple) {
+            textoDetalle = "Cumpleaños del mes";
+        } else if (a.fechaFin && a.fechaFin !== a.fecha) {
+            const diaFin = Number(a.fechaFin.slice(8));
+            const mesFin = (MESES[Number(a.fechaFin.slice(5, 7)) - 1] || "").slice(0, 3).toLowerCase();
+            const rango = "Hasta el " + diaFin + " " + mesFin;
+            textoDetalle = textoDetalle ? rango + " · " + textoDetalle : rango;
+        }
 
-        tarjeta.append(texto);
-        if (!esCumple) tarjeta.append(flecha);
+        detalle.textContent = textoDetalle;
+        cuerpo.append(meta, titulo);
+        if (textoDetalle) cuerpo.appendChild(detalle);
+
+        tarjeta.append(fechaBox, cuerpo);
+
+        if (!esCumple) {
+            const flecha = document.createElement("span");
+            flecha.className = "actividad__flecha";
+            flecha.textContent = "\u203A";
+            flecha.setAttribute("aria-hidden", "true");
+            tarjeta.appendChild(flecha);
+        }
 
         // si la tarjeta es de una rifa, al presionarla se abre esa rifa (abierta o cerrada)
         if (a.tipo === "rifa") {
@@ -160,11 +268,6 @@ function dibujarLista() {
                     location.href = "numeros.html?id=" + rifa.id;
                 });
             }
-        }
-        // culto y vigilia: el título arriba y el tema abajo
-        if ((a.tipo === "reunion" || a.tipo === "vigilia") && a.tema) {
-            titulo.textContent = a.tipo === "reunion" ? "Culto de jóvenes" : "Vigilia";
-            detalle.textContent = Number(a.fecha.slice(8)) + " " + MESES[mes].toLowerCase().slice(0, 3) + " - Tema: " + a.tema;
         }
 
         // al presionar una actividad se abre su asistencia
@@ -214,6 +317,10 @@ function cambiarMes(cambio) {
 
 document.getElementById("mes-anterior").addEventListener("click", () => cambiarMes(-1));
 document.getElementById("mes-siguiente").addEventListener("click", () => cambiarMes(1));
+btnVerMes.addEventListener("click", function () {
+    diaSeleccionado = null;
+    dibujar();
+});
 
 document.getElementById("btn-nueva").addEventListener("click", function () {
     location.href = "nueva-actividad.html" + (diaSeleccionado ? "?fecha=" + diaSeleccionado : "");

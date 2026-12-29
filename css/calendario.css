@@ -186,10 +186,68 @@
 }
 
 /* ----- lista de actividades ----- */
+.actividades-seccion {
+    margin-top: 22px;
+}
+
+.actividades-cabecera {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 12px;
+}
+
+.actividades-cabecera__titulo {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+}
+
 .subtitulo {
-    font-size: 1rem;
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: var(--beige);
+    margin: 0;
+}
+
+.actividades-contador {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 2px 9px;
+    border-radius: 999px;
+    background: rgba(168, 132, 98, 0.16);
+    border: 1px solid rgba(168, 132, 98, 0.3);
     color: var(--arena);
-    margin: 20px 0 10px;
+    font-size: 0.74rem;
+    font-weight: 600;
+    flex-shrink: 0;
+}
+
+.actividades-contador[hidden],
+.btn-ver-mes[hidden] {
+    display: none;
+}
+
+.btn-ver-mes {
+    background: transparent;
+    border: 1px solid rgba(168, 132, 98, 0.45);
+    border-radius: 999px;
+    padding: 4px 11px;
+    color: var(--arena);
+    font-size: 0.75rem;
+    font-weight: 500;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: background 0.18s ease, color 0.18s ease, border-color 0.18s ease;
+}
+
+.btn-ver-mes:hover {
+    background: rgba(168, 132, 98, 0.16);
+    border-color: var(--arena);
+    color: var(--beige);
 }
 
 .lista {
@@ -199,31 +257,224 @@
 }
 
 .actividad {
+    position: relative;
     display: flex;
-    justify-content: space-between;
     align-items: center;
+    gap: 12px;
     width: 100%;
+    padding: 12px 14px 12px 16px;
+    background: linear-gradient(145deg, rgba(58, 36, 24, 0.96), rgba(42, 25, 17, 0.98));
+    border: 1px solid rgba(168, 132, 98, 0.24);
+    border-radius: 16px;
     text-align: left;
     color: var(--beige);
     cursor: pointer;
     font: inherit;
+    overflow: hidden;
+    transition: transform 0.16s ease, border-color 0.18s ease, box-shadow 0.18s ease;
 }
 
-.actividad strong {
-    display: block;
+.actividad::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 10px;
+    bottom: 10px;
+    width: 3.5px;
+    border-radius: 0 4px 4px 0;
+    background: var(--actividad-acento, var(--arena));
+}
+
+button.actividad:hover {
+    border-color: rgba(168, 132, 98, 0.55);
+    transform: translateY(-1px);
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.28);
+}
+
+button.actividad:active {
+    transform: scale(0.985);
+}
+
+.actividad--reunion {
+    --actividad-acento: var(--arena);
+}
+
+.actividad--vigilia {
+    --actividad-acento: #C79A6B;
+}
+
+.actividad--salida,
+.actividad--retiro {
+    --actividad-acento: #8FA876;
+}
+
+.actividad--discipulado {
+    --actividad-acento: #B8936E;
+}
+
+.actividad--rifa {
+    --actividad-acento: #D4A359;
+}
+
+.actividad--cumple {
+    --actividad-acento: var(--beige);
+    background: rgba(58, 36, 24, 0.52);
+    border-style: dashed;
+    border-color: rgba(213, 196, 174, 0.26);
+    cursor: default;
+}
+
+.actividad__fecha {
+    width: 46px;
+    height: 48px;
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    border-radius: 12px;
+    background: rgba(26, 18, 14, 0.58);
+    border: 1px solid rgba(168, 132, 98, 0.22);
+    line-height: 1.05;
+}
+
+.actividad--cumple .actividad__fecha {
+    background: rgba(26, 18, 14, 0.4);
+    border-color: rgba(213, 196, 174, 0.2);
+}
+
+.actividad__dia {
+    font-size: 1.12rem;
+    font-weight: 700;
+    color: var(--beige);
+}
+
+.actividad__mes {
+    margin-top: 2px;
+    font-size: 0.64rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--arena);
+}
+
+.actividad__cuerpo {
+    flex: 1;
+    min-width: 0;
+}
+
+.actividad__meta {
+    display: flex;
+    align-items: center;
+    gap: 6px;
     margin-bottom: 4px;
 }
 
-.actividad small {
+.actividad__etiqueta {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 2px 7px;
+    border-radius: 999px;
+    background: rgba(168, 132, 98, 0.14);
+    color: var(--actividad-acento, var(--arena));
+    font-size: 0.68rem;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+}
+
+.actividad__etiqueta svg {
+    width: 11px;
+    height: 11px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    flex-shrink: 0;
+}
+
+.actividad__titulo {
+    display: block;
+    font-size: 0.96rem;
+    font-weight: 600;
+    color: var(--beige);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.actividad__detalle {
+    display: block;
+    margin-top: 3px;
+    font-size: 0.8rem;
     color: var(--arena);
+    line-height: 1.35;
+}
+
+.actividad__flecha {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: rgba(168, 132, 98, 0.12);
+    color: var(--arena);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    font-size: 1.15rem;
+    line-height: 1;
+    transition: background 0.18s ease, color 0.18s ease, transform 0.18s ease;
+}
+
+button.actividad:hover .actividad__flecha {
+    background: rgba(168, 132, 98, 0.24);
+    color: var(--beige);
+    transform: translateX(2px);
 }
 
 .lista-vacia {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 6px;
+    padding: 26px 18px;
+    background: rgba(58, 36, 24, 0.45);
+    border: 1px dashed rgba(168, 132, 98, 0.3);
+    border-radius: 16px;
     color: var(--arena);
-    font-size: 0.9rem;
 }
 
-/* tarjeta de cumpleaños: no se presiona */
-div.actividad {
-    cursor: default;
+.lista-vacia__icono {
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    background: rgba(168, 132, 98, 0.12);
+    color: var(--arena);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 4px;
+}
+
+.lista-vacia__icono svg {
+    width: 20px;
+    height: 20px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.lista-vacia strong {
+    font-size: 0.92rem;
+    color: var(--beige);
+    font-weight: 600;
+}
+
+.lista-vacia span {
+    font-size: 0.8rem;
+    color: var(--arena);
 }
