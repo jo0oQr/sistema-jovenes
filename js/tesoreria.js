@@ -257,6 +257,27 @@ function dibujarPendientesTesoreria() {
     });
 }
 
+function animarMonto(elemento, destino, duracion = 1600) {
+    const objetivo = Math.max(0, Math.round(Number(destino) || 0));
+    const reduceMovimiento = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (reduceMovimiento || objetivo === 0) {
+        elemento.textContent = formatoPesos(objetivo);
+        return;
+    }
+
+    const inicio = performance.now();
+    function paso(ahora) {
+        const progreso = Math.min(1, (ahora - inicio) / duracion);
+        const suavizado = 1 - Math.pow(1 - progreso, 3);
+        const actual = Math.round(objetivo * suavizado);
+        elemento.textContent = formatoPesos(actual);
+        if (progreso < 1) {
+            requestAnimationFrame(paso);
+        }
+    }
+    requestAnimationFrame(paso);
+}
+
 function dibujarTesoreria() {
     const rifas = calcularRifasCerradas();
     const platos = calcularPlatosCerrados();
@@ -270,10 +291,10 @@ function dibujarTesoreria() {
     const totalManual = localStorage.getItem(CLAVE_TOTAL_MANUAL);
     const totalMostrado = totalManual !== null ? Number(totalManual) : totalAutomaticoActual;
 
-    totalGeneralEl.textContent = formatoPesos(totalMostrado);
-    totalEfectivoEl.textContent = formatoPesos(efectivo);
-    totalTransferenciaEl.textContent = formatoPesos(transferencia);
-    totalPendienteEl.textContent = formatoPesos(pendiente);
+    animarMonto(totalGeneralEl, totalMostrado);
+    animarMonto(totalEfectivoEl, efectivo);
+    animarMonto(totalTransferenciaEl, transferencia);
+    animarMonto(totalPendienteEl, pendiente);
 
     listaConceptosEl.replaceChildren(
         crearTarjetaConcepto("Rifas", rifas),
@@ -349,9 +370,9 @@ onAuthStateChanged(auth, async function (user) {
 
     aplicarPermisosNavbar(rol);
 
-    // jefe de jóvenes y secretario solo pueden ver tesorería, no editarla
-    if (rol !== "tesorera") {
-        btnEditarTotal.classList.add("d-none");
+    // solo la tesorera puede editar el total general; admin solo ve
+    if (rol === "tesorera") {
+        btnEditarTotal.classList.remove("d-none");
     }
 
     cargarTesoreria();

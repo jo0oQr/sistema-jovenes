@@ -28,7 +28,7 @@
         <header class="encabezado">
             <h1 id="titulo-rifa">Rifa</h1>
 
-            <div class="dropdown ms-auto">
+            <div class="dropdown ms-auto d-none" id="menu-editar-rifa">
                 <button type="button" class="btn btn-numero dropdown-toggle" data-bs-toggle="dropdown">Editar</button>
                 <ul class="dropdown-menu dropdown-menu-end">
                     <li><a class="dropdown-item" data-editar="fechas">Fechas</a></li>
@@ -44,7 +44,7 @@
         <p id="info-rifa"></p>
 
         <!-- resumen de plata -->
-        <div class="tarjeta mb-3" id="resumen"></div>
+        <div class="tarjeta mb-3 d-none" id="resumen"></div>
 
         <!-- los números los dibuja numeros.js -->
         <div class="row row-cols-5 g-2" id="cuadricula"></div>

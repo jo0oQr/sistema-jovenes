@@ -5,12 +5,13 @@ import { doc, getDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase
 const CORREOS_ADMIN = [
     "cristian.crcg1@gmail.com",
     "kriistian.kira@gmail.com",
-    "josefa.ayline20@gmail.com"
+    "josefa.ayline20@gmail.com",
+    "benjaminign01@gmail.com",
 ];
 
 const CORREOS_TESORERA = [
     "sofiavalenzuelasil1@gmail.com",
-    "benjaminign01@gmail.com"
+    
 ];
 
 export function resolverRol(user, datosUsuario) {
@@ -37,6 +38,12 @@ export async function cargarRolUsuario(user) {
 }
 
 export function aplicarPermisosNavbar(rol) {
+    try {
+        sessionStorage.setItem("sj_rol_actual", rol);
+    } catch (e) {
+        // ignora si sessionStorage no está disponible
+    }
+
     const nav = document.getElementById("nav-inferior");
     if (!nav) return;
 
@@ -45,14 +52,19 @@ export function aplicarPermisosNavbar(rol) {
         return;
     }
 
-    if (rol === "tesorera") {
-        nav.querySelectorAll("a").forEach(function (enlace) {
+    nav.style.display = "";
+
+    nav.querySelectorAll("a").forEach(function (enlace) {
+        if (rol === "tesorera") {
             const href = enlace.getAttribute("href") || "";
             const permitido = href.includes("calendario.html") || href.includes("tesoreria.html");
             enlace.style.display = permitido ? "" : "none";
-        });
-        if (window.reposicionarNavDot) {
-            window.reposicionarNavDot();
+        } else {
+            enlace.style.display = "";
         }
+    });
+
+    if (window.reposicionarNavDot) {
+        window.reposicionarNavDot();
     }
 }

@@ -110,7 +110,7 @@ service cloud.firestore {
 
     function isAdmin() {
       return isVerifiedEmail() && (
-        request.auth.token.email in ['cristian.crcg1@gmail.com', 'kriistian.kira@gmail.com', 'josefa.ayline20@gmail.com'] ||
+        request.auth.token.email in ['cristian.crcg1@gmail.com', 'kriistian.kira@gmail.com', 'josefa.ayline20@gmail.com', 'benjaminign01@gmail.com'] ||
         (exists(/databases/$(database)/documents/usuarios/$(request.auth.uid)) &&
          get(/databases/$(database)/documents/usuarios/$(request.auth.uid)).data.get('rol', '') == 'admin')
       );

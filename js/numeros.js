@@ -8,6 +8,7 @@ import {
     getDocs,
     updateDoc
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { cargarRolUsuario, aplicarPermisosNavbar } from "./roles.js";
 
 const id = new URLSearchParams(location.search).get("id");
 const cuadricula = document.getElementById("cuadricula");
@@ -17,6 +18,8 @@ const ventana = new bootstrap.Modal(campo("ventana-venta"));
 let rifa = null;
 let jovenes = [];
 let numeroElegido = null;
+let rolActual = "joven";
+let uidActual = null;
 
 async function cargarRifa() {
     if (!id) {
@@ -43,6 +46,11 @@ async function cargarRifa() {
 
         rifa = { id: snapRifa.id, ...snapRifa.data() };
         if (!Array.isArray(rifa.numeros)) rifa.numeros = [];
+
+        if (rolActual === "joven" && !(Array.isArray(rifa.encargados) && rifa.encargados.includes(uidActual))) {
+            location.replace("calendario.html");
+            return;
+        }
         if (!Array.isArray(rifa.encargados)) rifa.encargados = [];
 
         jovenes = snapUsuarios.docs.map(d => ({
@@ -182,7 +190,9 @@ function dibujarResumen() {
         " (" + contar(pago) + ")</span><strong>$" +
         (contar(pago) * rifa.precio).toLocaleString("es-CL") + "</strong></div>";
 
-    campo("resumen").innerHTML =
+    const resumenEl = campo("resumen");
+    resumenEl.classList.remove("d-none");
+    resumenEl.innerHTML =
         fila("Efectivo", "Efectivo") +
         fila("Transferencia", "Transferencia") +
         fila("Por cobrar", "Pendiente");
@@ -193,7 +203,7 @@ function revisarCierre() {
     if (!rifa) return;
     const cerrada = estaRifaCerrada(rifa);
     campo("pagos-pendientes").classList.toggle("d-none", !cerrada);
-    document.querySelector(".encabezado .dropdown").classList.toggle("d-none", cerrada);
+    document.querySelector(".encabezado .dropdown").classList.toggle("d-none", cerrada || rolActual !== "admin");
     if (!cerrada) return;
 
     campo("titulo-rifa").textContent = "Rifa " + fechaCorta(rifa.fecha) + " (cerrada)";
@@ -235,11 +245,26 @@ function revisarCierre() {
     });
 }
 
-onAuthStateChanged(auth, function (user) {
+onAuthStateChanged(auth, async function (user) {
     if (!user) {
         window.location.href = "../index.html";
         return;
     }
+
+    uidActual = user.uid;
+    rolActual = await cargarRolUsuario(user);
+    aplicarPermisosNavbar(rolActual);
+
+    if (rolActual === "tesorera") {
+        window.location.replace("./calendario.html");
+        return;
+    }
+
+    if (rolActual === "admin") {
+        const menuEditar = document.getElementById("menu-editar-rifa");
+        if (menuEditar) menuEditar.classList.remove("d-none");
+    }
+
     cargarRifa();
 });
 

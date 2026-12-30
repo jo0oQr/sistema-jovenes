@@ -36,6 +36,11 @@ function crearNav() {
 
     nav.className = "nav-inferior";
     const activa = nav.dataset.activa; // lee data-activa del HTML
+    const rolGuardado = sessionStorage.getItem("sj_rol_actual");
+
+    if (!rolGuardado || rolGuardado === "joven") {
+        nav.style.display = "none";
+    }
 
     const contenido = document.createElement("div");
     contenido.className = "nav-inferior__contenido";
@@ -66,6 +71,9 @@ function crearNav() {
             enlace.classList.add("activa");
             enlace.setAttribute("aria-current", "page");
             enlaceActivo = enlace;
+        }
+        if (rolGuardado === "tesorera" && op.id !== "calendario" && op.id !== "tesoreria") {
+            enlace.style.display = "none";
         }
         enlace.innerHTML =
             '<svg viewBox="0 0 24 24" aria-hidden="true">' + op.icono + "</svg>" +

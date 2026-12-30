@@ -38,6 +38,7 @@ async function redirigirSegunUsuario(user) {
 // Si ya hay una sesión guardada al abrir la app, mantiene solo el logo animado y redirige
 onAuthStateChanged(auth, async (user) => {
     if (!user) {
+        sessionStorage.removeItem("sj_rol_actual");
         document.body.classList.remove("verificando");
         return;
     }

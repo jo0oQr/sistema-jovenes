@@ -58,14 +58,16 @@ async function cargarJovenes() {
 
     try {
         const snapshot = await getDocs(collection(db, "usuarios"));
-        jovenes = snapshot.docs.map(docSnap => {
-            const data = docSnap.data();
-            return {
-                id: docSnap.id,
-                nombre: data.nombre || "",
-                apellido: data.apellido || ""
-            };
-        });
+        jovenes = snapshot.docs
+            .filter(docSnap => Boolean(docSnap.data().correo || docSnap.data().uid))
+            .map(docSnap => {
+                const data = docSnap.data();
+                return {
+                    id: docSnap.id,
+                    nombre: data.nombre || "",
+                    apellido: data.apellido || ""
+                };
+            });
         jovenes.sort((a, b) => nombreCompleto(a).localeCompare(nombreCompleto(b), "es"));
         dibujarJovenes();
     } catch (error) {

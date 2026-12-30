@@ -32,11 +32,13 @@ async function cargarFormulario() {
 
         const [snapUsuarios, snapRifa] = await Promise.all(promesas);
 
-        const jovenes = snapUsuarios.docs.map(d => ({
-            id: d.id,
-            nombre: d.data().nombre || "",
-            apellido: d.data().apellido || ""
-        }));
+        const jovenes = snapUsuarios.docs
+            .filter(d => Boolean(d.data().correo || d.data().uid))
+            .map(d => ({
+                id: d.id,
+                nombre: d.data().nombre || "",
+                apellido: d.data().apellido || ""
+            }));
         jovenes.sort((a, b) => nombreCompleto(a).localeCompare(nombreCompleto(b), "es"));
 
         listaEncargados.replaceChildren();

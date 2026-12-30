@@ -52,16 +52,19 @@ async function cargarJovenes() {
 
     try {
         const snapshot = await getDocs(collection(db, "usuarios"));
-        jovenes = snapshot.docs.map(function (docSnap) {
-            const data = docSnap.data();
-            return {
-                id: docSnap.id,
-                nombre: data.nombre || "",
-                apellido: data.apellido || "",
-                nacimiento: data.fechaNacimiento || data.nacimiento || "",
-                correo: data.correo || ""
-            };
-        });
+        jovenes = snapshot.docs
+            .map(function (docSnap) {
+                const data = docSnap.data();
+                return {
+                    id: docSnap.id,
+                    uid: data.uid || "",
+                    nombre: data.nombre || "",
+                    apellido: data.apellido || "",
+                    nacimiento: data.fechaNacimiento || data.nacimiento || "",
+                    correo: data.correo || ""
+                };
+            })
+            .filter(j => Boolean(j.uid || j.correo));
 
         jovenes.sort(function (a, b) {
             return nombreCompleto(a).localeCompare(nombreCompleto(b), "es");
@@ -178,26 +181,22 @@ form.addEventListener("submit", async function (e) {
     if (!nombre) return;
 
     try {
-        if (idEditando === null) {
-            await addDoc(collection(db, "usuarios"), {
-                nombre: nombre,
-                apellido: apellido,
-                fechaNacimiento: "",
-                creadoEn: serverTimestamp()
-            });
-        } else {
+        if (idEditando !== null) {
             await updateDoc(doc(db, "usuarios", idEditando), {
                 nombre: nombre,
                 apellido: apellido
             });
         }
 
-        // Agrega automáticamente el nombre a la lista blanca para crear-usuario.html
+        // Prepara el nombre en jovenes_permitidos para que pueda registrarse desde el index
         await setDoc(doc(db, "jovenes_permitidos", clavePermitido(nombre, apellido)), {
             nombre: nombre,
             apellido: apellido
         });
         cerrarFormulario();
+        if (idEditando === null) {
+            alert("Nombre agregado a jóvenes permitidos. Aparecerá en la lista cuando se registre con su correo.");
+        }
         await cargarJovenes();
     } catch (error) {
         console.error("Error al guardar joven:", error);
