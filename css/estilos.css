@@ -156,7 +156,7 @@ a:focus-visible {
     border-radius: 50%;
     background: var(--beige);
     pointer-events: none;
-    transition: transform 0.78s cubic-bezier(0.22, 1, 0.36, 1);
+    transition: transform 0.48s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -180,6 +180,7 @@ a:focus-visible {
     color: var(--arena);
     text-decoration: none;
     font-size: 0.75rem;
+    line-height: 1.2;
 }
 
 .nav-inferior a.activa {

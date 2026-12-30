@@ -93,7 +93,7 @@ function crearNav() {
 
             setTimeout(function () {
                 location.href = enlace.href;
-            }, 260);
+            }, 500);
         });
 
         contenido.appendChild(enlace);
@@ -103,6 +103,9 @@ function crearNav() {
     nav.appendChild(contenido);
 
     posicionarDot(enlaceActivo, true);
+    window.reposicionarNavDot = function () {
+        posicionarDot(enlaceActivo, true);
+    };
     window.addEventListener("resize", function () {
         posicionarDot(enlaceActivo, true);
     });

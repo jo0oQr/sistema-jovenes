@@ -1,7 +1,8 @@
-// ===== Tesorería: cálculo automático desde rifas, platos únicos y otros eventos (conectado a Firestore) =====
+// ===== Tesorería: cálculo automático desde Firestore (rifas, platos únicos y otros eventos) =====
 import { auth, db } from "./firebase.js";
 import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import { collection, getDocs } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { cargarRolUsuario, aplicarPermisosNavbar } from "./roles.js";
 
 const totalGeneralEl = document.getElementById("total-general");
 const totalEfectivoEl = document.getElementById("total-efectivo");
@@ -22,39 +23,7 @@ let rifasCache = [];
 let platosCache = [];
 
 function formatoPesos(monto) {
-    return "$" + Math.round(monto).toLocaleString("es-CL");
-}
-
-// Anima un monto desde 0 hasta su valor final con curva suave
-function animarMonto(elemento, destino, duracion = 1600) {
-    const valorFinal = Math.max(0, Number(destino) || 0);
-    if (elemento._animacionId) {
-        cancelAnimationFrame(elemento._animacionId);
-        elemento._animacionId = null;
-    }
-
-    const reducirMovimiento = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (valorFinal === 0 || reducirMovimiento) {
-        elemento.textContent = formatoPesos(valorFinal);
-        return;
-    }
-
-    const inicio = performance.now();
-    function paso(ahora) {
-        const progreso = Math.min(1, (ahora - inicio) / duracion);
-        const suavizado = 1 - Math.pow(1 - progreso, 3);
-        elemento.textContent = formatoPesos(valorFinal * suavizado);
-
-        if (progreso < 1) {
-            elemento._animacionId = requestAnimationFrame(paso);
-        } else {
-            elemento.textContent = formatoPesos(valorFinal);
-            elemento._animacionId = null;
-        }
-    }
-
-    elemento.textContent = formatoPesos(0);
-    elemento._animacionId = requestAnimationFrame(paso);
+    return "$" + monto.toLocaleString("es-CL");
 }
 
 function leerListaLocal(clave) {
@@ -87,6 +56,13 @@ function resumenRifa(rifa) {
     return totales;
 }
 
+function estaPlatoCerrado(plato) {
+    if (plato.cerrado || plato.cerrada) return true;
+    const hoy = new Date().toISOString().slice(0, 10);
+    const fechaLimite = plato.ventaFin || plato.fecha;
+    return Boolean(fechaLimite && hoy > fechaLimite);
+}
+
 // suma efectivo, transferencia y pendiente solo de rifas cerradas
 function calcularRifasCerradas() {
     const totales = { efectivo: 0, transferencia: 0, pendiente: 0 };
@@ -106,20 +82,15 @@ function calcularRifasCerradas() {
 // suma efectivo, transferencia y pendiente solo de platos únicos cerrados
 function calcularPlatosCerrados() {
     const totales = { efectivo: 0, transferencia: 0, pendiente: 0 };
-    const hoy = new Date().toISOString().slice(0, 10);
 
     platosCache
-        .filter(function (plato) {
-            if (plato.cerrado || plato.cerrada) return true;
-            const fechaLimite = plato.ventaFin || plato.fecha;
-            return Boolean(fechaLimite && hoy > fechaLimite);
-        })
+        .filter(estaPlatoCerrado)
         .forEach(function (plato) {
             const precio = Number(plato.precio) || 0;
             const pedidos = Array.isArray(plato.pedidos) ? plato.pedidos : [];
 
             pedidos.forEach(function (pedido) {
-                const monto = (Number(pedido.cantidad) || 1) * precio;
+                const monto = Number(pedido.monto) || ((Number(pedido.cantidad) || 1) * precio);
                 if (pedido.pago === "Efectivo") totales.efectivo += monto;
                 else if (pedido.pago === "Transferencia") totales.transferencia += monto;
                 else if (pedido.pago === "Pendiente") totales.pendiente += monto;
@@ -158,7 +129,6 @@ function crearTarjetaConcepto(titulo, datos) {
         '</div>';
 
     tarjeta.querySelector(".concepto-card__titulo").textContent = titulo;
-    animarMonto(tarjeta.querySelector(".concepto-card__total"), total);
     return tarjeta;
 }
 
@@ -300,10 +270,10 @@ function dibujarTesoreria() {
     const totalManual = localStorage.getItem(CLAVE_TOTAL_MANUAL);
     const totalMostrado = totalManual !== null ? Number(totalManual) : totalAutomaticoActual;
 
-    animarMonto(totalGeneralEl, totalMostrado);
-    animarMonto(totalEfectivoEl, efectivo);
-    animarMonto(totalTransferenciaEl, transferencia);
-    animarMonto(totalPendienteEl, pendiente);
+    totalGeneralEl.textContent = formatoPesos(totalMostrado);
+    totalEfectivoEl.textContent = formatoPesos(efectivo);
+    totalTransferenciaEl.textContent = formatoPesos(transferencia);
+    totalPendienteEl.textContent = formatoPesos(pendiente);
 
     listaConceptosEl.replaceChildren(
         crearTarjetaConcepto("Rifas", rifas),
@@ -336,27 +306,7 @@ btnCancelarTotal.addEventListener("click", function () {
 btnAutoTotal.addEventListener("click", function () {
     localStorage.removeItem(CLAVE_TOTAL_MANUAL);
     mostrarEdicionTotal(false);
-    async function cargarTesoreria() {
-    try {
-        const [snapRifas, snapPlatos] = await Promise.all([
-            getDocs(collection(db, "rifas")),
-            getDocs(collection(db, "platos"))
-        ]);
-        rifasCache = snapRifas.docs.map(d => ({ id: d.id, ...d.data() }));
-        platosCache = snapPlatos.docs.map(d => ({ id: d.id, ...d.data() }));
-        dibujarTesoreria();
-    } catch (error) {
-        console.error("Error al cargar tesorería:", error);
-    }
-}
-
-onAuthStateChanged(auth, function (user) {
-    if (!user) {
-        window.location.href = "../index.html";
-        return;
-    }
-    cargarTesoreria();
-});
+    dibujarTesoreria();
 });
 
 formTotalGeneral.addEventListener("submit", function (e) {
@@ -364,27 +314,7 @@ formTotalGeneral.addEventListener("submit", function (e) {
     const valor = Math.max(0, Number(inputTotalGeneral.value) || 0);
     localStorage.setItem(CLAVE_TOTAL_MANUAL, String(valor));
     mostrarEdicionTotal(false);
-    async function cargarTesoreria() {
-    try {
-        const [snapRifas, snapPlatos] = await Promise.all([
-            getDocs(collection(db, "rifas")),
-            getDocs(collection(db, "platos"))
-        ]);
-        rifasCache = snapRifas.docs.map(d => ({ id: d.id, ...d.data() }));
-        platosCache = snapPlatos.docs.map(d => ({ id: d.id, ...d.data() }));
-        dibujarTesoreria();
-    } catch (error) {
-        console.error("Error al cargar tesorería:", error);
-    }
-}
-
-onAuthStateChanged(auth, function (user) {
-    if (!user) {
-        window.location.href = "../index.html";
-        return;
-    }
-    cargarTesoreria();
-});
+    dibujarTesoreria();
 });
 
 async function cargarTesoreria() {
@@ -393,18 +323,36 @@ async function cargarTesoreria() {
             getDocs(collection(db, "rifas")),
             getDocs(collection(db, "platos"))
         ]);
-        rifasCache = snapRifas.docs.map(d => ({ id: d.id, ...d.data() }));
-        platosCache = snapPlatos.docs.map(d => ({ id: d.id, ...d.data() }));
-        dibujarTesoreria();
+
+        rifasCache = snapRifas.docs.map(docSnap => ({ id: docSnap.id, ...docSnap.data() }));
+        platosCache = snapPlatos.docs.map(docSnap => ({ id: docSnap.id, ...docSnap.data() }));
     } catch (error) {
-        console.error("Error al cargar tesorería:", error);
+        console.error("Error al cargar tesorería desde Firestore:", error);
+        rifasCache = obtenerRifas();
+        platosCache = leerListaLocal("sj_platos");
     }
+
+    dibujarTesoreria();
 }
 
-onAuthStateChanged(auth, function (user) {
+onAuthStateChanged(auth, async function (user) {
     if (!user) {
         window.location.href = "../index.html";
         return;
     }
+
+    const rol = await cargarRolUsuario(user);
+    if (rol === "joven") {
+        window.location.replace("./calendario.html");
+        return;
+    }
+
+    aplicarPermisosNavbar(rol);
+
+    // jefe de jóvenes y secretario solo pueden ver tesorería, no editarla
+    if (rol !== "tesorera") {
+        btnEditarTotal.classList.add("d-none");
+    }
+
     cargarTesoreria();
 });

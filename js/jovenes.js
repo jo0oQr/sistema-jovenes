@@ -11,6 +11,7 @@ import {
     deleteDoc,
     serverTimestamp
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { cargarRolUsuario, aplicarPermisosNavbar } from "./roles.js";
 
 let jovenes = [];
 
@@ -205,10 +206,16 @@ form.addEventListener("submit", async function (e) {
 });
 
 // Verifica sesión activa antes de cargar la lista
-onAuthStateChanged(auth, function (user) {
+onAuthStateChanged(auth, async function (user) {
     if (!user) {
         window.location.href = "../index.html";
         return;
     }
+    const rol = await cargarRolUsuario(user);
+    if (rol !== "admin") {
+        window.location.replace("./calendario.html");
+        return;
+    }
+    aplicarPermisosNavbar(rol);
     cargarJovenes();
 });

@@ -1,0 +1,321 @@
+rules_version = '2';
+
+// ===============================================================
+// Assumed Data Model
+// ===============================================================
+//
+// Collection: usuarios
+// Document ID: {uid} (Firebase Auth UID) or auto-generated ID (placeholder created by admins in jovenes.js)
+// Fields:
+//   - uid: string (optional for placeholders; required & == auth.uid on self-create, 1..128 chars)
+//   - correo: string (optional for placeholders; required & == auth.token.email on self-create, valid email, <= 254 chars)
+//   - nombre: string (required, 1..100 chars)
+//   - apellido: string (optional, <= 100 chars)
+//   - fechaNacimiento: string (optional, <= 20 chars)
+//   - rol: string (optional, one of ['admin', 'tesorera', 'joven'])
+//   - creadoEn: timestamp (optional)
+//
+// Collection: jovenes_permitidos
+// Document ID: normalized "{nombre}_{apellido}"
+// Fields:
+//   - nombre: string (required, 1..100 chars)
+//   - apellido: string (required, <= 100 chars)
+//
+// Collection: actividades
+// Document ID: auto-generated
+// Fields:
+//   - tipo: string (required, one of ['reunion', 'culto-iglesia', 'vigilia', 'salida', 'discipulado', 'retiro'])
+//   - fecha: string (required, 1..20 chars)
+//   - fechaFin: string (optional, <= 20 chars)
+//   - hora: string (optional, <= 20 chars)
+//   - horaInicio: string (optional, <= 20 chars)
+//   - horaFin: string (optional, <= 20 chars)
+//   - tema: string (optional, <= 200 chars)
+//   - lugar: string (optional, <= 200 chars)
+//   - encuentro: string (optional, <= 200 chars)
+//   - costo: string or number (optional)
+//   - festejado: string (optional, <= 100 chars)
+//   - titulo: string (required, 1..250 chars)
+//   - detalle: string (optional, <= 500 chars)
+//   - encargados: list (optional, <= 50 items)
+//   - coordinadores: list (optional, <= 50 items)
+//   - predicadores: list (optional, <= 50 items)
+//   - asistencia: map (optional, <= 200 entries)
+//   - noInscritos: list (optional, <= 100 items)
+//   - creadoEn: timestamp (optional)
+//
+// Collection: rifas
+// Document ID: auto-generated
+// Fields:
+//   - fecha: string (required, 1..20 chars)
+//   - ventaInicio: string (required, 1..20 chars)
+//   - ventaFin: string (required, 1..20 chars)
+//   - horaInicio: string (optional, <= 20 chars)
+//   - horaTermino: string (optional, <= 20 chars)
+//   - premio: string (required, 1..200 chars)
+//   - precio: number (required, >= 0)
+//   - cantidad: number (required, 1..2000)
+//   - encargados: list of uids (required, 1..100 items)
+//   - numeros: list of sale maps (required, <= 2000 items)
+//   - cerrada: bool (required)
+//   - creadoEn: timestamp (optional)
+//
+// Collection: platos
+// Document ID: auto-generated
+// Fields:
+//   - fecha: string (required, 1..20 chars)
+//   - ventaInicio: string (required, 1..20 chars)
+//   - ventaFin: string (required, 1..20 chars)
+//   - proteina: string (optional, <= 100 chars)
+//   - acompanamiento: string (optional, <= 100 chars)
+//   - ensalada: string (optional, <= 100 chars)
+//   - ensaladas: list (optional, <= 10 items)
+//   - detalleMenu: string (optional, <= 300 chars)
+//   - nombre: string (required, 1..200 chars)
+//   - precio: number (required, >= 0)
+//   - cantidad: number (required, 1..2000)
+//   - vendidos: number (required, 0..2000)
+//   - pedidos: list of order maps (required, <= 1000 items)
+//   - cerrado: bool (optional)
+//   - creadoEn: timestamp (optional)
+//
+// Collection: opciones_platos
+// Document ID: normalized "{categoria}_{nombre}"
+// Fields:
+//   - categoria: string (required, one of ['proteina', 'acompanamiento', 'ensalada'])
+//   - nombre: string (required, 1..100 chars)
+//
+// ===============================================================
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
+
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isVerifiedEmail() {
+      return isAuthenticated() &&
+        request.auth.token.email_verified == true &&
+        request.auth.token.email is string;
+    }
+
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    function isAdmin() {
+      return isVerifiedEmail() && (
+        request.auth.token.email in ['cristian.crcg1@gmail.com', 'kriistian.kira@gmail.com', 'josefa.ayline20@gmail.com'] ||
+        (exists(/databases/$(database)/documents/usuarios/$(request.auth.uid)) &&
+         get(/databases/$(database)/documents/usuarios/$(request.auth.uid)).data.get('rol', '') == 'admin')
+      );
+    }
+
+    function hasRequiredFields(fields) {
+      return request.resource.data.keys().hasAll(fields);
+    }
+
+    function hasOnlyAllowedFields(fields) {
+      return request.resource.data.keys().hasOnly(fields);
+    }
+
+    function isValidEmail(email) {
+      return email is string &&
+        email.matches("^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$");
+    }
+
+    function isValidOptionalString(data, field, minLen, maxLen) {
+      return !(field in data) ||
+        (data[field] is string && data[field].size() >= minLen && data[field].size() <= maxLen);
+    }
+
+    function isValidOptionalList(data, field, maxSize) {
+      return !(field in data) ||
+        (data[field] is list && data[field].size() <= maxSize);
+    }
+
+    // ===============================================================
+    // Domain Validators
+    // ===============================================================
+
+    function isValidUsuario(data) {
+      return hasOnlyAllowedFields(['uid', 'correo', 'nombre', 'apellido', 'fechaNacimiento', 'creadoEn', 'rol']) &&
+        hasRequiredFields(['nombre']) &&
+        data.nombre is string && data.nombre.size() >= 1 && data.nombre.size() <= 100 &&
+        isValidOptionalString(data, 'apellido', 0, 100) &&
+        isValidOptionalString(data, 'fechaNacimiento', 0, 20) &&
+        isValidOptionalString(data, 'uid', 1, 128) &&
+        (!('correo' in data) || (data.correo is string && data.correo.size() <= 254 && isValidEmail(data.correo))) &&
+        (!('rol' in data) || data.rol in ['admin', 'tesorera', 'joven']) &&
+        (!('creadoEn' in data) || data.creadoEn is timestamp);
+    }
+
+    function isValidUsuarioSelfCreate(userId) {
+      return isVerifiedEmail() &&
+        isOwner(userId) &&
+        isValidUsuario(request.resource.data) &&
+        hasRequiredFields(['uid', 'correo', 'nombre', 'apellido', 'fechaNacimiento']) &&
+        request.resource.data.uid == request.auth.uid &&
+        request.resource.data.correo == request.auth.token.email &&
+        (!('rol' in request.resource.data) || request.resource.data.rol == 'joven');
+    }
+
+    function isSelfPlaceholderCleanup() {
+      return isAuthenticated() &&
+        !('uid' in resource.data) &&
+        exists(/databases/$(database)/documents/usuarios/$(request.auth.uid)) &&
+        resource.data.nombre.lower() == get(/databases/$(database)/documents/usuarios/$(request.auth.uid)).data.nombre.lower() &&
+        resource.data.get('apellido', '').lower() == get(/databases/$(database)/documents/usuarios/$(request.auth.uid)).data.get('apellido', '').lower();
+    }
+
+    function isValidJovenPermitido(data) {
+      return hasOnlyAllowedFields(['nombre', 'apellido']) &&
+        hasRequiredFields(['nombre', 'apellido']) &&
+        data.nombre is string && data.nombre.size() >= 1 && data.nombre.size() <= 100 &&
+        data.apellido is string && data.apellido.size() <= 100;
+    }
+
+    function isValidActividad(data) {
+      return hasOnlyAllowedFields([
+          'tipo', 'fecha', 'fechaFin', 'hora', 'horaInicio', 'horaFin',
+          'tema', 'lugar', 'encuentro', 'costo', 'festejado',
+          'titulo', 'detalle', 'encargados', 'coordinadores', 'predicadores',
+          'asistencia', 'noInscritos', 'creadoEn'
+        ]) &&
+        hasRequiredFields(['tipo', 'fecha', 'titulo']) &&
+        data.tipo in ['reunion', 'culto-iglesia', 'vigilia', 'salida', 'discipulado', 'retiro'] &&
+        data.fecha is string && data.fecha.size() >= 1 && data.fecha.size() <= 20 &&
+        data.titulo is string && data.titulo.size() >= 1 && data.titulo.size() <= 250 &&
+        isValidOptionalString(data, 'fechaFin', 0, 20) &&
+        isValidOptionalString(data, 'hora', 0, 20) &&
+        isValidOptionalString(data, 'horaInicio', 0, 20) &&
+        isValidOptionalString(data, 'horaFin', 0, 20) &&
+        isValidOptionalString(data, 'tema', 0, 200) &&
+        isValidOptionalString(data, 'lugar', 0, 200) &&
+        isValidOptionalString(data, 'encuentro', 0, 200) &&
+        isValidOptionalString(data, 'festejado', 0, 100) &&
+        isValidOptionalString(data, 'detalle', 0, 500) &&
+        (!('costo' in data) || (data.costo is string && data.costo.size() <= 20) || (data.costo is number && data.costo >= 0)) &&
+        isValidOptionalList(data, 'encargados', 50) &&
+        isValidOptionalList(data, 'coordinadores', 50) &&
+        isValidOptionalList(data, 'predicadores', 50) &&
+        isValidOptionalList(data, 'noInscritos', 100) &&
+        (!('asistencia' in data) || (data.asistencia is map && data.asistencia.size() <= 200)) &&
+        (!('creadoEn' in data) || data.creadoEn is timestamp);
+    }
+
+    function isValidRifa(data) {
+      return hasOnlyAllowedFields([
+          'fecha', 'ventaInicio', 'ventaFin', 'horaInicio', 'horaTermino',
+          'premio', 'precio', 'cantidad', 'encargados', 'numeros', 'cerrada', 'creadoEn'
+        ]) &&
+        hasRequiredFields(['fecha', 'ventaInicio', 'ventaFin', 'premio', 'precio', 'cantidad', 'encargados', 'numeros', 'cerrada']) &&
+        data.fecha is string && data.fecha.size() >= 1 && data.fecha.size() <= 20 &&
+        data.ventaInicio is string && data.ventaInicio.size() >= 1 && data.ventaInicio.size() <= 20 &&
+        data.ventaFin is string && data.ventaFin.size() >= 1 && data.ventaFin.size() <= 20 &&
+        isValidOptionalString(data, 'horaInicio', 0, 20) &&
+        isValidOptionalString(data, 'horaTermino', 0, 20) &&
+        data.premio is string && data.premio.size() >= 1 && data.premio.size() <= 200 &&
+        data.precio is number && data.precio >= 0 &&
+        data.cantidad is number && data.cantidad >= 1 && data.cantidad <= 2000 &&
+        data.encargados is list && data.encargados.size() >= 1 && data.encargados.size() <= 100 &&
+        data.numeros is list && data.numeros.size() <= 2000 &&
+        data.cerrada is bool &&
+        (!('creadoEn' in data) || data.creadoEn is timestamp);
+    }
+
+    function isRifaEncargadoVentaUpdate() {
+      return isAuthenticated() &&
+        'encargados' in resource.data &&
+        resource.data.encargados is list &&
+        request.auth.uid in resource.data.encargados &&
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['numeros']) &&
+        isValidRifa(request.resource.data);
+    }
+
+    function isValidPlato(data) {
+      return hasOnlyAllowedFields([
+          'fecha', 'ventaInicio', 'ventaFin', 'proteina', 'acompanamiento',
+          'ensalada', 'ensaladas', 'detalleMenu', 'nombre', 'precio',
+          'cantidad', 'vendidos', 'pedidos', 'cerrado', 'creadoEn'
+        ]) &&
+        hasRequiredFields(['fecha', 'ventaInicio', 'ventaFin', 'nombre', 'precio', 'cantidad', 'vendidos', 'pedidos']) &&
+        data.fecha is string && data.fecha.size() >= 1 && data.fecha.size() <= 20 &&
+        data.ventaInicio is string && data.ventaInicio.size() >= 1 && data.ventaInicio.size() <= 20 &&
+        data.ventaFin is string && data.ventaFin.size() >= 1 && data.ventaFin.size() <= 20 &&
+        isValidOptionalString(data, 'proteina', 0, 100) &&
+        isValidOptionalString(data, 'acompanamiento', 0, 100) &&
+        isValidOptionalString(data, 'ensalada', 0, 100) &&
+        isValidOptionalList(data, 'ensaladas', 10) &&
+        isValidOptionalString(data, 'detalleMenu', 0, 300) &&
+        data.nombre is string && data.nombre.size() >= 1 && data.nombre.size() <= 200 &&
+        data.precio is number && data.precio >= 0 &&
+        data.cantidad is number && data.cantidad >= 1 && data.cantidad <= 2000 &&
+        data.vendidos is number && data.vendidos >= 0 && data.vendidos <= 2000 &&
+        data.pedidos is list && data.pedidos.size() <= 1000 &&
+        (!('cerrado' in data) || data.cerrado is bool) &&
+        (!('creadoEn' in data) || data.creadoEn is timestamp);
+    }
+
+    function isValidOpcionPlato(data) {
+      return hasOnlyAllowedFields(['categoria', 'nombre']) &&
+        hasRequiredFields(['categoria', 'nombre']) &&
+        data.categoria in ['proteina', 'acompanamiento', 'ensalada'] &&
+        data.nombre is string && data.nombre.size() >= 1 && data.nombre.size() <= 100;
+    }
+
+    // ===============================================================
+    // Collection Rules
+    // ===============================================================
+
+    // Default deny for any unmatched path
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    match /usuarios/{uid} {
+      allow read: if isAuthenticated();
+      allow create: if (isAdmin() && isValidUsuario(request.resource.data)) ||
+                       isValidUsuarioSelfCreate(uid);
+      allow update: if isAdmin() && isValidUsuario(request.resource.data);
+      allow delete: if isAdmin() || isSelfPlaceholderCleanup();
+    }
+
+    match /jovenes_permitidos/{id} {
+      allow read: if isAuthenticated();
+      allow create, update: if isAdmin() && isValidJovenPermitido(request.resource.data);
+      allow delete: if isAdmin();
+    }
+
+    match /actividades/{id} {
+      allow read: if isAuthenticated();
+      allow create, update: if isAdmin() && isValidActividad(request.resource.data);
+      allow delete: if isAdmin();
+    }
+
+    match /rifas/{id} {
+      allow read: if isAuthenticated();
+      allow create: if isAdmin() && isValidRifa(request.resource.data);
+      allow update: if (isAdmin() && isValidRifa(request.resource.data)) ||
+                       isRifaEncargadoVentaUpdate();
+      allow delete: if isAdmin();
+    }
+
+    match /platos/{id} {
+      allow read: if isAuthenticated();
+      allow create, update: if isAdmin() && isValidPlato(request.resource.data);
+      allow delete: if isAdmin();
+    }
+
+    match /opciones_platos/{id} {
+      allow read: if isAuthenticated();
+      allow create, update: if isAdmin() && isValidOpcionPlato(request.resource.data);
+      allow delete: if isAdmin();
+    }
+  }
+}

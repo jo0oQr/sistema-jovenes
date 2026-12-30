@@ -7,6 +7,7 @@ import {
     getDocs,
     updateDoc
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { cargarRolUsuario, aplicarPermisosNavbar } from "./roles.js";
 
 const tabRifas = document.getElementById("tab-rifas");
 const tabPlatos = document.getElementById("tab-platos");
@@ -145,11 +146,17 @@ function seleccionarTipo(tipo) {
 tabRifas.addEventListener("click", () => seleccionarTipo("rifas"));
 tabPlatos.addEventListener("click", () => seleccionarTipo("platos"));
 
-onAuthStateChanged(auth, function (user) {
+onAuthStateChanged(auth, async function (user) {
     if (!user) {
         window.location.href = "../index.html";
         return;
     }
+    const rol = await cargarRolUsuario(user);
+    if (rol !== "admin") {
+        window.location.replace("./calendario.html");
+        return;
+    }
+    aplicarPermisosNavbar(rol);
     cargarVentas();
 });
 

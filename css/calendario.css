@@ -327,6 +327,10 @@ button.actividad:active {
     --actividad-acento: #D4A359;
 }
 
+.actividad--plato {
+    --actividad-acento: #C98A5B;
+}
+
 .actividad--cumple {
     --actividad-acento: var(--beige);
     background: rgba(58, 36, 24, 0.52);

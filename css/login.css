@@ -113,3 +113,56 @@ body {
         margin-bottom: 20px;
     }
 }
+
+.logo-splash-texto {
+    display: none;
+}
+
+/* Estado de verificación: solo el fondo, el logo y el texto animados en el centro */
+body.verificando .title,
+body.verificando .login-acciones,
+body.verificando .footer {
+    display: none;
+}
+
+body.verificando .logo-container {
+    margin-bottom: 0;
+}
+
+body.verificando .logo-iglesia {
+    animation: logoSplash 1.6s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+body.verificando .logo-splash-texto {
+    display: block;
+    margin: 18px 0 0;
+    color: var(--beige);
+    font-size: 1.25rem;
+    font-weight: 700;
+    opacity: 0;
+    animation: textoSplash 1.6s cubic-bezier(0.22, 1, 0.36, 1) 0.15s forwards;
+}
+
+@keyframes logoSplash {
+    0% {
+        opacity: 0;
+        transform: scale(0.45);
+    }
+
+    100% {
+        opacity: 1;
+        transform: scale(1.06);
+    }
+}
+
+@keyframes textoSplash {
+    0% {
+        opacity: 0;
+        transform: scale(0.85) translateY(6px);
+    }
+
+    100% {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+    }
+}

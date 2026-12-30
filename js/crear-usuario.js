@@ -187,6 +187,7 @@ formUsuario.addEventListener("submit", async (e) => {
             nombre: personaValida.nombre,
             apellido: personaValida.apellido,
             fechaNacimiento: fechaNacimiento,
+            rol: "joven",
             creadoEn: serverTimestamp()
         });
 

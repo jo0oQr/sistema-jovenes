@@ -2,8 +2,11 @@
 import { auth, db } from "./firebase.js";
 import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import { collection, doc, getDoc, getDocs } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { resolverRol, aplicarPermisosNavbar } from "./roles.js";
 
 const bienvenidaUsuario = document.getElementById("bienvenida-usuario");
+let rolActual = "joven";
+let uidActual = null;
 
 // Listas de datos (cargadas desde Firestore)
 let actividades = [];
@@ -21,10 +24,11 @@ async function cargarDatosCalendario() {
     }
 
     try {
-        const [snapActividades, snapUsuarios, snapRifas] = await Promise.all([
+        const [snapActividades, snapUsuarios, snapRifas, snapPlatos] = await Promise.all([
             getDocs(collection(db, "actividades")),
             getDocs(collection(db, "usuarios")),
-            getDocs(collection(db, "rifas"))
+            getDocs(collection(db, "rifas")),
+            getDocs(collection(db, "platos"))
         ]);
 
         const actividadesDb = snapActividades.docs.map(docSnap => ({
@@ -46,10 +50,25 @@ async function cargarDatosCalendario() {
                 tipo: "rifa",
                 fecha: rifa.ventaInicio || rifa.fecha,
                 titulo: nombre,
+                encargados: Array.isArray(rifa.encargados) ? rifa.encargados : [],
                 detalle: "Inicio: " + fechaCorta(rifa.ventaInicio) + " · Hasta: " + fechaCorta(rifa.ventaFin)
             };
         });
-        actividades = actividadesDb.concat(marcasRifas);
+        // Incluye cada plato único desde Firestore como una actividad en el calendario
+        const marcasPlatos = snapPlatos.docs.map(docSnap => {
+            const plato = docSnap.data();
+            const nombre = (plato.nombre || "Plato único").trim();
+
+            return {
+                id: "plato_" + docSnap.id,
+                platoId: docSnap.id,
+                tipo: "plato",
+                fecha: plato.ventaInicio || plato.fecha,
+                titulo: nombre,
+                detalle: "Inicio: " + fechaCorta(plato.ventaInicio) + " · Entrega: " + fechaCorta(plato.fecha)
+            };
+        });
+        actividades = actividadesDb.concat(marcasRifas, marcasPlatos);
 
         jovenes = snapUsuarios.docs.map(docSnap => {
             const data = docSnap.data();
@@ -83,6 +102,15 @@ onAuthStateChanged(auth, async (user) => {
         }
 
         const datos = snapUsuario.data();
+        uidActual = user.uid;
+        rolActual = resolverRol(user, datos);
+        aplicarPermisosNavbar(rolActual);
+
+        if (rolActual !== "admin") {
+            const btnNueva = document.getElementById("btn-nueva");
+            if (btnNueva) btnNueva.style.display = "none";
+        }
+
         if (bienvenidaUsuario && datos.nombre) {
             bienvenidaUsuario.textContent = "Bienvenid@ " + datos.nombre + "!";
         }
@@ -206,6 +234,7 @@ const INFO_TIPO = {
     discipulado: { etiqueta: "Discipulado", clase: "actividad--discipulado", icono: "libro" },
     retiro: { etiqueta: "Retiro", clase: "actividad--retiro", icono: "montana" },
     rifa: { etiqueta: "Rifa", clase: "actividad--rifa", icono: "ticket" },
+    plato: { etiqueta: "Plato único", clase: "actividad--plato", icono: "plato" },
     cumpleanos: { etiqueta: "Cumpleaños", clase: "actividad--cumple", icono: "pastel" },
     "cumple-joven": { etiqueta: "Cumpleaños", clase: "actividad--cumple", icono: "pastel" }
 };
@@ -223,6 +252,7 @@ function crearIconoSvg(nombre) {
         libro: ["M4 19.5A2.5 2.5 0 0 1 6.5 17H20", "M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"],
         montana: ["M8 3l4 8 5-5 5 15H2L8 3z"],
         ticket: ["M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z", "M13 5v2", "M13 17v2", "M13 11v2"],
+        plato: ["M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2", "M7 2v20", "M21 15V2v0a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"],
         pastel: ["M20 21v-8a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8", "M4 16s.5-1 2-1 2.5 2 4 2 2.5-2 4-2 2.5 2 4 2 2-1 2-1", "M2 21h20", "M12 11V7", "M12 4.5v.01"],
         calendario: ["M8 2v4", "M16 2v4", "M3 10h18", "M5 4h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z"]
     };
@@ -350,15 +380,26 @@ function dibujarLista() {
             tarjeta.appendChild(flecha);
         }
 
-        // si la tarjeta es de una rifa, al presionarla se abre esa rifa (abierta o cerrada)
+        // si la tarjeta es de una rifa, solo admin o encargado de esa rifa pueden abrirla
         if (a.tipo === "rifa" && a.rifaId) {
+            const puedeVenderRifa = rolActual === "admin" ||
+                (Array.isArray(a.encargados) && uidActual && a.encargados.includes(uidActual));
+            if (puedeVenderRifa) {
+                tarjeta.addEventListener("click", function () {
+                    location.href = "numeros.html?id=" + a.rifaId;
+                });
+            }
+        }
+
+        // si la tarjeta es de un plato único, solo admin puede abrir su detalle
+        if (a.tipo === "plato" && a.platoId && rolActual === "admin") {
             tarjeta.addEventListener("click", function () {
-                location.href = "numeros.html?id=" + a.rifaId;
+                location.href = "detalle-plato.html?id=" + a.platoId;
             });
         }
 
-        // al presionar una actividad se abre su asistencia
-        if (["reunion", "culto-iglesia", "vigilia", "salida", "discipulado", "retiro"].includes(a.tipo)) {
+        // al presionar una actividad, solo admin abre su asistencia
+        if (["reunion", "culto-iglesia", "vigilia", "salida", "discipulado", "retiro"].includes(a.tipo) && rolActual === "admin") {
             tarjeta.addEventListener("click", function () {
                 location.href = "asistencia.html?id=" + a.id;
             });
