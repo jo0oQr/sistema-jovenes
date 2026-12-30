@@ -1,8 +1,19 @@
-// ===== Lista de rifas =====
+// ===== Lista de rifas cerradas (conectado a Firestore) =====
+import { auth, db } from "./firebase.js";
+import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import {
+    collection,
+    doc,
+    getDocs,
+    updateDoc,
+    deleteDoc
+} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
 const listaRifas = document.getElementById("lista-rifas");
 const conteoRifas = document.getElementById("conteo-rifas");
 const ventanaBorrar = new bootstrap.Modal(document.getElementById("ventana-borrar"));
 let rifaPorBorrar = null;
+let rifasCache = [];
 
 const MESES_CORTOS = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"];
 
@@ -23,9 +34,30 @@ function tituloRifa(rifa) {
     return "Rifa " + fechaCorta(rifa.fecha);
 }
 
+async function cargarRifas() {
+    listaRifas.replaceChildren();
+    const cargando = document.createElement("div");
+    cargando.className = "cargando";
+    cargando.innerHTML = '<span class="spinner" aria-hidden="true"></span><span>Cargando rifas...</span>';
+    listaRifas.appendChild(cargando);
+
+    try {
+        const snapshot = await getDocs(collection(db, "rifas"));
+        rifasCache = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
+        dibujarRifas();
+    } catch (error) {
+        console.error("Error al cargar rifas:", error);
+        listaRifas.replaceChildren();
+        const err = document.createElement("p");
+        err.className = "rifas-vacio";
+        err.textContent = "No se pudieron cargar las rifas.";
+        listaRifas.appendChild(err);
+    }
+}
+
 function dibujarRifas() {
     listaRifas.replaceChildren();
-    const cerradas = obtenerRifas().filter(estaRifaCerrada);
+    const cerradas = rifasCache.filter(estaRifaCerrada);
 
     conteoRifas.textContent = cerradas.length === 0
         ? ""
@@ -90,13 +122,12 @@ function dibujarRifas() {
 
         const btnReabrir = tarjeta.querySelector('[data-accion="reabrir"]');
         if (btnReabrir) {
-            btnReabrir.addEventListener("click", function () {
-                cambiarEstadoRifa(rifa.id, false);
-                dibujarRifas();
+            btnReabrir.addEventListener("click", async function () {
+                await updateDoc(doc(db, "rifas", rifa.id), { cerrada: false });
+                await cargarRifas();
             });
         }
 
-        // al tocar "Borrar" se abre la ventana
         tarjeta.querySelector('[data-accion="borrar"]').addEventListener("click", function () {
             rifaPorBorrar = rifa.id;
             document.getElementById("texto-borrar").textContent =
@@ -109,11 +140,27 @@ function dibujarRifas() {
     });
 }
 
-document.getElementById("btn-borrar").addEventListener("click", function () {
-    borrarRifa(rifaPorBorrar);
-    ventanaBorrar.hide();
-    dibujarRifas();
+document.getElementById("btn-borrar").addEventListener("click", async function () {
+    if (!rifaPorBorrar) return;
+    try {
+        await deleteDoc(doc(db, "rifas", rifaPorBorrar));
+        rifaPorBorrar = null;
+        ventanaBorrar.hide();
+        await cargarRifas();
+    } catch (error) {
+        console.error("Error al borrar rifa:", error);
+        alert("No se pudo borrar la rifa.");
+    }
 });
 
-dibujarRifas();
-setInterval(dibujarRifas, 30000);
+onAuthStateChanged(auth, function (user) {
+    if (!user) {
+        window.location.href = "../index.html";
+        return;
+    }
+    cargarRifas();
+});
+
+setInterval(() => {
+    if (rifasCache.length > 0) dibujarRifas();
+}, 30000);

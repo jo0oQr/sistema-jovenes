@@ -1,27 +1,85 @@
-// ===== Números de la rifa =====
-const id = Number(new URLSearchParams(location.search).get("id"));
-const rifa = obtenerRifas().find(r => r.id === id);
+// ===== Números de la rifa (conectado a Firestore) =====
+import { auth, db } from "./firebase.js";
+import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import {
+    collection,
+    doc,
+    getDoc,
+    getDocs,
+    updateDoc
+} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+const id = new URLSearchParams(location.search).get("id");
 const cuadricula = document.getElementById("cuadricula");
 const campo = idCampo => document.getElementById(idCampo);
+const ventana = new bootstrap.Modal(campo("ventana-venta"));
 
-if (rifa) {
-    campo("titulo-rifa").textContent = "Rifa " + fechaCorta(rifa.fecha);
+let rifa = null;
+let jovenes = [];
+let numeroElegido = null;
 
-    const encargadosIds = (rifa.encargados || []).map(String);
-    const encargados = obtenerJovenes()
-        .filter(j => encargadosIds.includes(String(j.id)))
-        .map(nombreCompleto);
+async function cargarRifa() {
+    if (!id) {
+        location.href = "ventas.html";
+        return;
+    }
+
+    cuadricula.replaceChildren();
+    const cargando = document.createElement("div");
+    cargando.className = "cargando col-12";
+    cargando.innerHTML = '<span class="spinner" aria-hidden="true"></span><span>Cargando números...</span>';
+    cuadricula.appendChild(cargando);
+
+    try {
+        const [snapRifa, snapUsuarios] = await Promise.all([
+            getDoc(doc(db, "rifas", id)),
+            getDocs(collection(db, "usuarios"))
+        ]);
+
+        if (!snapRifa.exists()) {
+            location.href = "ventas.html";
+            return;
+        }
+
+        rifa = { id: snapRifa.id, ...snapRifa.data() };
+        if (!Array.isArray(rifa.numeros)) rifa.numeros = [];
+        if (!Array.isArray(rifa.encargados)) rifa.encargados = [];
+
+        jovenes = snapUsuarios.docs.map(d => ({
+            id: d.id,
+            nombre: d.data().nombre || "",
+            apellido: d.data().apellido || ""
+        }));
+        jovenes.sort((a, b) => nombreCompleto(a).localeCompare(nombreCompleto(b), "es"));
+
+        iniciarPantalla();
+    } catch (error) {
+        console.error("Error al cargar rifa:", error);
+        location.href = "ventas.html";
+    }
+}
+
+function iniciarPantalla() {
+    const titulo = rifa.premio && rifa.premio.trim()
+        ? (/^rifa\b/i.test(rifa.premio.trim()) ? rifa.premio.trim() : "Rifa " + rifa.premio.trim())
+        : "Rifa " + fechaCorta(rifa.fecha);
+    campo("titulo-rifa").textContent = titulo;
+
+    const encargadosIds = rifa.encargados.map(String);
+    const encargadosLista = jovenes.filter(j => encargadosIds.includes(String(j.id)));
+
     const info = campo("info-rifa");
     info.style.whiteSpace = "pre-line";
     info.textContent = "Fecha: " + fechaCorta(rifa.fecha) +
         "\nPremio: " + rifa.premio +
-        "\nValor por número: $" + rifa.precio.toLocaleString("es-CL") +
-        "\nEncargados: " + encargados.join(", ");
+        "\nValor por número: $" + Number(rifa.precio || 0).toLocaleString("es-CL") +
+        "\nEncargados: " + (encargadosLista.map(nombreCompleto).join(", ") || "Sin encargados");
 
     document.querySelectorAll("[data-editar]").forEach(function (opcion) {
         opcion.href = "rifas.html?id=" + rifa.id + "&editar=" + opcion.dataset.editar;
     });
 
+    cuadricula.replaceChildren();
     for (let n = 1; n <= rifa.cantidad; n++) {
         const columna = document.createElement("div");
         columna.className = "col";
@@ -32,16 +90,15 @@ if (rifa) {
         columna.appendChild(boton);
         cuadricula.appendChild(columna);
     }
+
+    const selectVendedor = campo("vendedor");
+    selectVendedor.replaceChildren();
+    encargadosLista.forEach(j => selectVendedor.add(new Option(nombreCompleto(j), j.id)));
+
+    pintarNumeros();
+    dibujarResumen();
+    revisarCierre();
 }
-
-// ===== Anotar ventas =====
-const ventana = new bootstrap.Modal(campo("ventana-venta"));
-let numeroElegido = null;
-
-const encargadosRifaIds = rifa ? (rifa.encargados || []).map(String) : [];
-obtenerJovenes()
-    .filter(j => encargadosRifaIds.includes(String(j.id)))
-    .forEach(j => campo("vendedor").add(new Option(nombreCompleto(j), j.id)));
 
 function pintarNumeros() {
     cuadricula.querySelectorAll("button").forEach(function (boton) {
@@ -51,30 +108,35 @@ function pintarNumeros() {
     });
 }
 
-function guardarCambios() {
-    const lista = obtenerRifas().map(r => r.id === rifa.id ? rifa : r);
-    localStorage.setItem(CLAVE_RIFAS, JSON.stringify(lista));
-    pintarNumeros();
-    dibujarResumen();
-    revisarCierre();
-    ventana.hide();
+async function guardarCambios() {
+    try {
+        await updateDoc(doc(db, "rifas", rifa.id), { numeros: rifa.numeros });
+        pintarNumeros();
+        dibujarResumen();
+        revisarCierre();
+        ventana.hide();
+    } catch (error) {
+        console.error("Error al guardar número:", error);
+        alert("No se pudo guardar el cambio.");
+    }
 }
 
 cuadricula.addEventListener("click", function (e) {
+    if (!rifa) return;
     const boton = e.target.closest("button");
     if (!boton) return;
 
     numeroElegido = Number(boton.textContent);
     const venta = rifa.numeros.find(v => v.numero === numeroElegido);
     const cerrada = estaRifaCerrada(rifa);
-    if (cerrada && !venta) return; // número libre: no hace nada
+    if (cerrada && !venta) return;
 
     campo("form-venta").reset();
     campo("titulo-numero").textContent = "Número " + numeroElegido;
     if (venta) {
         campo("comprador").value = venta.comprador;
         campo("pago").value = venta.pago;
-        campo("vendedor").value = venta.vendedor;
+        campo("vendedor").value = String(venta.vendedor || "");
     }
 
     const soloVer = cerrada && venta.pago !== "Pendiente";
@@ -86,8 +148,9 @@ cuadricula.addEventListener("click", function (e) {
     ventana.show();
 });
 
-campo("form-venta").addEventListener("submit", function (e) {
+campo("form-venta").addEventListener("submit", async function (e) {
     e.preventDefault();
+    if (!rifa) return;
     const venta = rifa.numeros.find(v => v.numero === numeroElegido);
 
     if (estaRifaCerrada(rifa)) {
@@ -101,14 +164,14 @@ campo("form-venta").addEventListener("submit", function (e) {
             vendedor: campo("vendedor").value
         });
     }
-    guardarCambios();
+    await guardarCambios();
 });
 
-campo("btn-liberar").addEventListener("click", function () {
-    if (estaRifaCerrada(rifa)) return;
+campo("btn-liberar").addEventListener("click", async function () {
+    if (!rifa || estaRifaCerrada(rifa)) return;
     if (!confirm("¿Borrar la venta de este número?")) return;
     rifa.numeros = rifa.numeros.filter(v => v.numero !== numeroElegido);
-    guardarCambios();
+    await guardarCambios();
 });
 
 // ===== Resumen de plata =====
@@ -127,6 +190,7 @@ function dibujarResumen() {
 
 // ===== Rifa cerrada: solo lectura y pagos pendientes =====
 function revisarCierre() {
+    if (!rifa) return;
     const cerrada = estaRifaCerrada(rifa);
     campo("pagos-pendientes").classList.toggle("d-none", !cerrada);
     document.querySelector(".encabezado .dropdown").classList.toggle("d-none", cerrada);
@@ -171,7 +235,12 @@ function revisarCierre() {
     });
 }
 
-pintarNumeros();
-dibujarResumen();
-revisarCierre();
+onAuthStateChanged(auth, function (user) {
+    if (!user) {
+        window.location.href = "../index.html";
+        return;
+    }
+    cargarRifa();
+});
+
 setInterval(revisarCierre, 30000);

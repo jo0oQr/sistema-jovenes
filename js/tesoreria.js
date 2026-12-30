@@ -1,4 +1,8 @@
-// ===== Tesorería: cálculo automático desde rifas, platos únicos y otros eventos =====
+// ===== Tesorería: cálculo automático desde rifas, platos únicos y otros eventos (conectado a Firestore) =====
+import { auth, db } from "./firebase.js";
+import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { collection, getDocs } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
 const totalGeneralEl = document.getElementById("total-general");
 const totalEfectivoEl = document.getElementById("total-efectivo");
 const totalTransferenciaEl = document.getElementById("total-transferencia");
@@ -14,6 +18,8 @@ const btnCancelarTotal = document.getElementById("btn-cancelar-total");
 
 const CLAVE_TOTAL_MANUAL = "sj_total_general_manual";
 let totalAutomaticoActual = 0;
+let rifasCache = [];
+let platosCache = [];
 
 function formatoPesos(monto) {
     return "$" + Math.round(monto).toLocaleString("es-CL");
@@ -85,7 +91,7 @@ function resumenRifa(rifa) {
 function calcularRifasCerradas() {
     const totales = { efectivo: 0, transferencia: 0, pendiente: 0 };
 
-    obtenerRifas()
+    rifasCache
         .filter(estaRifaCerrada)
         .forEach(function (rifa) {
             const r = resumenRifa(rifa);
@@ -102,7 +108,7 @@ function calcularPlatosCerrados() {
     const totales = { efectivo: 0, transferencia: 0, pendiente: 0 };
     const hoy = new Date().toISOString().slice(0, 10);
 
-    leerListaLocal("sj_platos")
+    platosCache
         .filter(function (plato) {
             if (plato.cerrado || plato.cerrada) return true;
             const fechaLimite = plato.ventaFin || plato.fecha;
@@ -158,7 +164,7 @@ function crearTarjetaConcepto(titulo, datos) {
 
 function dibujarRifasCerradas() {
     listaRifasCerradasEl.replaceChildren();
-    const cerradas = obtenerRifas().filter(estaRifaCerrada);
+    const cerradas = rifasCache.filter(estaRifaCerrada);
 
     if (cerradas.length === 0) {
         const vacio = document.createElement("p");
@@ -198,7 +204,7 @@ function dibujarRifasCerradas() {
 
 function dibujarPendientesTesoreria() {
     listaPendientesEl.replaceChildren();
-    const rifasConPendientes = obtenerRifas()
+    const rifasConPendientes = rifasCache
         .filter(estaRifaCerrada)
         .map(function (rifa) {
             const precio = Number(rifa.precio) || 0;
@@ -330,7 +336,27 @@ btnCancelarTotal.addEventListener("click", function () {
 btnAutoTotal.addEventListener("click", function () {
     localStorage.removeItem(CLAVE_TOTAL_MANUAL);
     mostrarEdicionTotal(false);
-    dibujarTesoreria();
+    async function cargarTesoreria() {
+    try {
+        const [snapRifas, snapPlatos] = await Promise.all([
+            getDocs(collection(db, "rifas")),
+            getDocs(collection(db, "platos"))
+        ]);
+        rifasCache = snapRifas.docs.map(d => ({ id: d.id, ...d.data() }));
+        platosCache = snapPlatos.docs.map(d => ({ id: d.id, ...d.data() }));
+        dibujarTesoreria();
+    } catch (error) {
+        console.error("Error al cargar tesorería:", error);
+    }
+}
+
+onAuthStateChanged(auth, function (user) {
+    if (!user) {
+        window.location.href = "../index.html";
+        return;
+    }
+    cargarTesoreria();
+});
 });
 
 formTotalGeneral.addEventListener("submit", function (e) {
@@ -338,7 +364,47 @@ formTotalGeneral.addEventListener("submit", function (e) {
     const valor = Math.max(0, Number(inputTotalGeneral.value) || 0);
     localStorage.setItem(CLAVE_TOTAL_MANUAL, String(valor));
     mostrarEdicionTotal(false);
-    dibujarTesoreria();
+    async function cargarTesoreria() {
+    try {
+        const [snapRifas, snapPlatos] = await Promise.all([
+            getDocs(collection(db, "rifas")),
+            getDocs(collection(db, "platos"))
+        ]);
+        rifasCache = snapRifas.docs.map(d => ({ id: d.id, ...d.data() }));
+        platosCache = snapPlatos.docs.map(d => ({ id: d.id, ...d.data() }));
+        dibujarTesoreria();
+    } catch (error) {
+        console.error("Error al cargar tesorería:", error);
+    }
+}
+
+onAuthStateChanged(auth, function (user) {
+    if (!user) {
+        window.location.href = "../index.html";
+        return;
+    }
+    cargarTesoreria();
+});
 });
 
-dibujarTesoreria();
+async function cargarTesoreria() {
+    try {
+        const [snapRifas, snapPlatos] = await Promise.all([
+            getDocs(collection(db, "rifas")),
+            getDocs(collection(db, "platos"))
+        ]);
+        rifasCache = snapRifas.docs.map(d => ({ id: d.id, ...d.data() }));
+        platosCache = snapPlatos.docs.map(d => ({ id: d.id, ...d.data() }));
+        dibujarTesoreria();
+    } catch (error) {
+        console.error("Error al cargar tesorería:", error);
+    }
+}
+
+onAuthStateChanged(auth, function (user) {
+    if (!user) {
+        window.location.href = "../index.html";
+        return;
+    }
+    cargarTesoreria();
+});

@@ -1,11 +1,22 @@
-// ===== Pantalla ventas: cambio entre rifas y platos únicos =====
+// ===== Pantalla ventas: rifas activas y platos únicos (conectado a Firestore) =====
+import { auth, db } from "./firebase.js";
+import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import {
+    collection,
+    doc,
+    getDocs,
+    updateDoc
+} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
 const tabRifas = document.getElementById("tab-rifas");
 const tabPlatos = document.getElementById("tab-platos");
 const listaRifas = document.getElementById("lista-rifas");
 const listaPlatos = document.getElementById("lista-platos");
 const listaRifasActivas = document.getElementById("lista-rifas-activas");
 const subRifas = document.getElementById("sub-rifas");
+const subPlatos = document.getElementById("sub-platos");
 
+let rifasCache = [];
 const MESES_CORTOS = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"];
 
 // convierte "2026-05-15" en "15 may 2026" o "15 may"
@@ -25,9 +36,38 @@ function tituloRifa(rifa) {
     return "Rifa " + fechaCorta(rifa.fecha);
 }
 
+async function cargarVentas() {
+    listaRifasActivas.replaceChildren();
+    const cargando = document.createElement("div");
+    cargando.className = "cargando";
+    cargando.innerHTML = '<span class="spinner" aria-hidden="true"></span><span>Cargando rifas...</span>';
+    listaRifasActivas.appendChild(cargando);
+
+    try {
+        const [snapRifas, snapPlatos] = await Promise.all([
+            getDocs(collection(db, "rifas")),
+            getDocs(collection(db, "platos"))
+        ]);
+
+        rifasCache = snapRifas.docs.map(d => ({ id: d.id, ...d.data() }));
+        const totalPlatos = snapPlatos.size;
+        if (subPlatos) {
+            subPlatos.textContent = totalPlatos === 1 ? "1 activo" : totalPlatos + " activos";
+        }
+        dibujarRifasActivas();
+    } catch (error) {
+        console.error("Error al cargar ventas:", error);
+        listaRifasActivas.replaceChildren();
+        const err = document.createElement("p");
+        err.className = "rifas-vacio";
+        err.textContent = "No se pudieron cargar las rifas.";
+        listaRifasActivas.appendChild(err);
+    }
+}
+
 function dibujarRifasActivas() {
     listaRifasActivas.replaceChildren();
-    const activas = obtenerRifas().filter(r => !estaRifaCerrada(r));
+    const activas = rifasCache.filter(r => !estaRifaCerrada(r));
 
     subRifas.textContent = activas.length === 1 ? "1 activa" : activas.length + " activas";
 
@@ -83,9 +123,9 @@ function dibujarRifasActivas() {
         tarjeta.querySelector(".rifa-card__venta").textContent =
             "Venta: " + fechaTexto(rifa.ventaInicio, false) + " – " + fechaTexto(rifa.ventaFin, false);
 
-        tarjeta.querySelector(".dropdown-item").addEventListener("click", function () {
-            cambiarEstadoRifa(rifa.id, true);
-            dibujarRifasActivas();
+        tarjeta.querySelector(".dropdown-item").addEventListener("click", async function () {
+            await updateDoc(doc(db, "rifas", rifa.id), { cerrada: true });
+            await cargarVentas();
         });
 
         listaRifasActivas.appendChild(tarjeta);
@@ -105,5 +145,14 @@ function seleccionarTipo(tipo) {
 tabRifas.addEventListener("click", () => seleccionarTipo("rifas"));
 tabPlatos.addEventListener("click", () => seleccionarTipo("platos"));
 
-dibujarRifasActivas();
-setInterval(dibujarRifasActivas, 30000);
+onAuthStateChanged(auth, function (user) {
+    if (!user) {
+        window.location.href = "../index.html";
+        return;
+    }
+    cargarVentas();
+});
+
+setInterval(() => {
+    if (rifasCache.length > 0) dibujarRifasActivas();
+}, 30000);

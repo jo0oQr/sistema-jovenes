@@ -21,9 +21,10 @@ async function cargarDatosCalendario() {
     }
 
     try {
-        const [snapActividades, snapUsuarios] = await Promise.all([
+        const [snapActividades, snapUsuarios, snapRifas] = await Promise.all([
             getDocs(collection(db, "actividades")),
-            getDocs(collection(db, "usuarios"))
+            getDocs(collection(db, "usuarios")),
+            getDocs(collection(db, "rifas"))
         ]);
 
         const actividadesDb = snapActividades.docs.map(docSnap => ({
@@ -31,33 +32,23 @@ async function cargarDatosCalendario() {
             ...docSnap.data()
         }));
 
-        // Incluye las marcas de rifas guardadas en datos.js / localStorage (una sola por rifa)
-        const rifas = obtenerRifas();
-        const rifasVistas = new Set();
-        const marcasRifas = obtenerActividades()
-            .filter(a => a.tipo === "rifa")
-            .reduce((acc, a) => {
-                const rifa = rifas.find(r => a.id === r.id + 1 || a.id === r.id + 2);
-                if (!rifa) {
-                    acc.push(a);
-                    return acc;
-                }
-                if (rifasVistas.has(rifa.id)) return acc;
-                rifasVistas.add(rifa.id);
+        // Incluye cada rifa desde Firestore como una sola actividad en el calendario
+        const marcasRifas = snapRifas.docs.map(docSnap => {
+            const rifa = docSnap.data();
+            const premio = (rifa.premio || "").trim();
+            const nombre = premio
+                ? (/^rifa\b/i.test(premio) ? premio : "Rifa " + premio)
+                : "Rifa " + fechaCorta(rifa.fecha);
 
-                const premio = (rifa.premio || "").trim();
-                const nombre = premio
-                    ? (/^rifa\b/i.test(premio) ? premio : "Rifa " + premio)
-                    : "Rifa " + fechaCorta(rifa.fecha);
-
-                acc.push({
-                    ...a,
-                    fecha: rifa.ventaInicio || a.fecha,
-                    titulo: nombre,
-                    detalle: "Inicio: " + fechaCorta(rifa.ventaInicio) + " · Hasta: " + fechaCorta(rifa.ventaFin)
-                });
-                return acc;
-            }, []);
+            return {
+                id: "rifa_" + docSnap.id,
+                rifaId: docSnap.id,
+                tipo: "rifa",
+                fecha: rifa.ventaInicio || rifa.fecha,
+                titulo: nombre,
+                detalle: "Inicio: " + fechaCorta(rifa.ventaInicio) + " · Hasta: " + fechaCorta(rifa.ventaFin)
+            };
+        });
         actividades = actividadesDb.concat(marcasRifas);
 
         jovenes = snapUsuarios.docs.map(docSnap => {
@@ -360,13 +351,10 @@ function dibujarLista() {
         }
 
         // si la tarjeta es de una rifa, al presionarla se abre esa rifa (abierta o cerrada)
-        if (a.tipo === "rifa") {
-            const rifa = obtenerRifas().find(r => a.id === r.id + 1 || a.id === r.id + 2);
-            if (rifa) {
-                tarjeta.addEventListener("click", function () {
-                    location.href = "numeros.html?id=" + rifa.id;
-                });
-            }
+        if (a.tipo === "rifa" && a.rifaId) {
+            tarjeta.addEventListener("click", function () {
+                location.href = "numeros.html?id=" + a.rifaId;
+            });
         }
 
         // al presionar una actividad se abre su asistencia
