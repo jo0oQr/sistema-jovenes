@@ -1,9 +1,33 @@
 // ===== Calendario =====
 import { auth, db } from "./firebase.js";
 import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import { doc, getDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { collection, doc, getDoc, getDocs } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 const bienvenidaUsuario = document.getElementById("bienvenida-usuario");
+
+// Listas de datos
+const actividades = obtenerActividades();
+let jovenes = [];
+
+// Carga los jóvenes registrados en Firestore para mostrar sus cumpleaños en el calendario
+async function cargarJovenesCalendario() {
+    try {
+        const snapshot = await getDocs(collection(db, "usuarios"));
+        jovenes = snapshot.docs.map(docSnap => {
+            const data = docSnap.data();
+            return {
+                id: docSnap.id,
+                nombre: data.nombre || "",
+                apellido: data.apellido || "",
+                nacimiento: data.fechaNacimiento || data.nacimiento || ""
+            };
+        });
+        guardarJovenes(jovenes);
+        dibujar();
+    } catch (error) {
+        console.error("Error al cargar jóvenes en calendario:", error);
+    }
+}
 
 // Verifica sesión y que el usuario haya pasado por crear-usuario.html
 onAuthStateChanged(auth, async (user) => {
@@ -23,15 +47,12 @@ onAuthStateChanged(auth, async (user) => {
         if (bienvenidaUsuario && datos.nombre) {
             bienvenidaUsuario.textContent = "Bienvenid@ " + datos.nombre + "!";
         }
+
+        await cargarJovenesCalendario();
     } catch (error) {
         console.error("Error al cargar perfil de usuario:", error);
     }
 });
-
-// Listas de datos (cargadas desde datos.js)
-// Las fechas se guardan como texto "AAAA-MM-DD"
-const actividades = obtenerActividades();
-const jovenes = obtenerJovenes();
 
 function actividadEnFecha(actividad, fecha) {
     if (actividad.fechaFin) {

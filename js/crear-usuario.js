@@ -5,6 +5,7 @@ import {
     doc,
     getDoc,
     setDoc,
+    deleteDoc,
     collection,
     query,
     where,
@@ -43,6 +44,44 @@ const mensajeUsuario = document.getElementById("mensaje-usuario");
 const btnGuardar = document.getElementById("btn-guardar");
 
 let usuarioActual = null;
+let listaPermitidos = [...JOVENES_PERMITIDOS];
+
+// Carga nombres adicionales agregados desde jovenes.html en Firestore
+async function cargarPermitidosExtra() {
+    try {
+        const [snapPermitidos, snapUsuarios] = await Promise.all([
+            getDocs(collection(db, "jovenes_permitidos")),
+            getDocs(collection(db, "usuarios"))
+        ]);
+
+        const combinados = [...JOVENES_PERMITIDOS];
+        const agregarSiNoExiste = (nombre, apellido) => {
+            if (!nombre) return;
+            const nNorm = normalizarTexto(nombre);
+            const aNorm = normalizarTexto(apellido || "");
+            const yaExiste = combinados.some(p =>
+                normalizarTexto(p.nombre) === nNorm &&
+                normalizarTexto(p.apellido) === aNorm
+            );
+            if (!yaExiste) {
+                combinados.push({ nombre: nombre.trim(), apellido: (apellido || "").trim() });
+            }
+        };
+
+        snapPermitidos.forEach(d => {
+            const data = d.data();
+            agregarSiNoExiste(data.nombre, data.apellido);
+        });
+        snapUsuarios.forEach(d => {
+            const data = d.data();
+            agregarSiNoExiste(data.nombre, data.apellido);
+        });
+
+        listaPermitidos = combinados;
+    } catch (error) {
+        console.error("Error al cargar lista de permitidos:", error);
+    }
+}
 
 // Quita espacios extra, pasa a minúsculas y elimina tildes para comparar sin importar mayúsculas/minúsculas
 function normalizarTexto(texto) {
@@ -59,7 +98,7 @@ function buscarPersonaPermitida(nombreIngresado, apellidoIngresado) {
     const nombreNorm = normalizarTexto(nombreIngresado);
     const apellidoNorm = normalizarTexto(apellidoIngresado);
 
-    return JOVENES_PERMITIDOS.find((persona) => {
+    return listaPermitidos.find((persona) => {
         return (
             normalizarTexto(persona.nombre) === nombreNorm &&
             normalizarTexto(persona.apellido) === apellidoNorm
@@ -100,7 +139,10 @@ onAuthStateChanged(auth, async (user) => {
         if (!snapCorreo.empty) {
             mostrarMensaje("Este correo ya tiene un usuario registrado.", true);
             btnGuardar.disabled = true;
+            return;
         }
+
+        await cargarPermitidosExtra();
     } catch (error) {
         console.error("Error al verificar usuario:", error);
     }
@@ -147,6 +189,20 @@ formUsuario.addEventListener("submit", async (e) => {
             fechaNacimiento: fechaNacimiento,
             creadoEn: serverTimestamp()
         });
+
+        // Si había un registro previo creado desde jovenes.html sin uid, lo reemplaza para no duplicar
+        const snapUsuarios = await getDocs(collection(db, "usuarios"));
+        for (const docSnap of snapUsuarios.docs) {
+            const data = docSnap.data();
+            if (
+                docSnap.id !== usuarioActual.uid &&
+                !data.uid &&
+                normalizarTexto(data.nombre || "") === normalizarTexto(personaValida.nombre) &&
+                normalizarTexto(data.apellido || "") === normalizarTexto(personaValida.apellido)
+            ) {
+                await deleteDoc(doc(db, "usuarios", docSnap.id));
+            }
+        }
 
         window.location.href = "./calendario.html";
     } catch (error) {

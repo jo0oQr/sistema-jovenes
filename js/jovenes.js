@@ -1,7 +1,18 @@
-// ===== Jóvenes =====
+// ===== Jóvenes (conectado a Firestore) =====
+import { auth, db } from "./firebase.js";
+import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import {
+    collection,
+    getDocs,
+    addDoc,
+    setDoc,
+    doc,
+    updateDoc,
+    deleteDoc,
+    serverTimestamp
+} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
-// Jóvenes registrados (persistidos en localStorage vía datos.js)
-let jovenes = obtenerJovenes();
+let jovenes = [];
 
 const MESES_CORTO = ["ene", "feb", "mar", "abr", "may", "jun",
     "jul", "ago", "sep", "oct", "nov", "dic"];
@@ -14,11 +25,58 @@ const tituloForm = document.getElementById("titulo-form");
 const btnCancelar = document.getElementById("btn-cancelar");
 let idEditando = null; // null = joven nuevo
 
+function clavePermitido(nombre, apellido) {
+    return (nombre + "_" + apellido)
+        .trim()
+        .toLowerCase()
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .replace(/\s+/g, "_");
+}
+
 function formatearFecha(fechaTexto) {
     if (!fechaTexto) return "";
     const partes = fechaTexto.split("-");
     const mes = MESES_CORTO[Number(partes[1]) - 1] || "";
     return Number(partes[2]) + " " + mes + " " + partes[0];
+}
+
+// Carga todos los jóvenes registrados en la colección "usuarios" de Firestore
+async function cargarJovenes() {
+    lista.replaceChildren();
+    const cargando = document.createElement("p");
+    cargando.className = "lista-vacia";
+    cargando.textContent = "Cargando jóvenes...";
+    lista.appendChild(cargando);
+
+    try {
+        const snapshot = await getDocs(collection(db, "usuarios"));
+        jovenes = snapshot.docs.map(function (docSnap) {
+            const data = docSnap.data();
+            return {
+                id: docSnap.id,
+                nombre: data.nombre || "",
+                apellido: data.apellido || "",
+                nacimiento: data.fechaNacimiento || data.nacimiento || "",
+                correo: data.correo || ""
+            };
+        });
+
+        jovenes.sort(function (a, b) {
+            return nombreCompleto(a).localeCompare(nombreCompleto(b), "es");
+        });
+
+        // Sincroniza caché local para otras pantallas que aún leen datos.js
+        guardarJovenes(jovenes);
+        dibujarLista();
+    } catch (error) {
+        console.error("Error al cargar jóvenes desde Firestore:", error);
+        lista.replaceChildren();
+        const err = document.createElement("p");
+        err.className = "lista-vacia";
+        err.textContent = "No se pudieron cargar los jóvenes.";
+        lista.appendChild(err);
+    }
 }
 
 // Abre el formulario vacío (nuevo) o con los datos del joven (editar)
@@ -29,7 +87,6 @@ function abrirFormulario(joven) {
     if (joven) {
         form.elements.nombre.value = joven.nombre;
         form.elements.apellido.value = joven.apellido;
-        form.elements.nacimiento.value = joven.nacimiento;
     }
     form.hidden = false;
     window.scrollTo({ top: 0, behavior: "smooth" });
@@ -45,7 +102,7 @@ function dibujarLista() {
     const filtro = inputBuscar.value.trim().toLowerCase();
 
     const filtrados = jovenes.filter(function (j) {
-        return j.nombre.toLowerCase().includes(filtro);
+        return nombreCompleto(j).toLowerCase().includes(filtro);
     });
 
     if (filtrados.length === 0) {
@@ -67,7 +124,7 @@ function dibujarLista() {
         nombre.textContent = nombreCompleto(joven);
 
         const nacimiento = document.createElement("small");
-        nacimiento.textContent = "Nacimiento: " + formatearFecha(joven.nacimiento);
+        nacimiento.textContent = "Nacimiento: " + (joven.nacimiento ? formatearFecha(joven.nacimiento) : "Por registrar");
 
         info.append(nombre, nacimiento);
 
@@ -79,7 +136,6 @@ function dibujarLista() {
         btnEditar.className = "btn-accion";
         btnEditar.textContent = "Editar";
         btnEditar.addEventListener("click", function () {
-            // Más adelante: abrir formulario de edición
             abrirFormulario(joven);
         });
 
@@ -87,14 +143,15 @@ function dibujarLista() {
         btnEliminar.type = "button";
         btnEliminar.className = "btn-accion btn-accion--eliminar";
         btnEliminar.textContent = "Eliminar";
-        btnEliminar.addEventListener("click", function () {
-            if (confirm("¿Eliminar a " + joven.nombre + "?")) {
-                jovenes = jovenes.filter(function (item) {
-                    return item.id !== joven.id;
-                });
-                guardarJovenes(jovenes);
+        btnEliminar.addEventListener("click", async function () {
+            if (!confirm("¿Eliminar a " + nombreCompleto(joven) + "?")) return;
+            try {
+                await deleteDoc(doc(db, "usuarios", joven.id));
                 if (idEditando === joven.id) cerrarFormulario();
-                dibujarLista();
+                await cargarJovenes();
+            } catch (error) {
+                console.error("Error al eliminar joven:", error);
+                alert("No se pudo eliminar el joven.");
             }
         });
 
@@ -112,25 +169,46 @@ btnNuevo.addEventListener("click", function () {
 
 btnCancelar.addEventListener("click", cerrarFormulario);
 
-form.addEventListener("submit", function (e) {
+form.addEventListener("submit", async function (e) {
     e.preventDefault();
-    const datos = {
-        nombre: form.elements.nombre.value.trim(),
-        apellido: form.elements.apellido.value.trim(),
-        nacimiento: form.elements.nacimiento.value
-    };
-    if (!datos.nombre || !datos.apellido) return;
+    const nombre = form.elements.nombre.value.trim();
+    const apellido = form.elements.apellido.value.trim();
 
-    if (idEditando === null) {
-        jovenes.push({ id: Date.now(), ...datos });
-    } else {
-        jovenes = jovenes.map(function (j) {
-            return j.id === idEditando ? { ...j, ...datos } : j;
+    if (!nombre) return;
+
+    try {
+        if (idEditando === null) {
+            await addDoc(collection(db, "usuarios"), {
+                nombre: nombre,
+                apellido: apellido,
+                fechaNacimiento: "",
+                creadoEn: serverTimestamp()
+            });
+        } else {
+            await updateDoc(doc(db, "usuarios", idEditando), {
+                nombre: nombre,
+                apellido: apellido
+            });
+        }
+
+        // Agrega automáticamente el nombre a la lista blanca para crear-usuario.html
+        await setDoc(doc(db, "jovenes_permitidos", clavePermitido(nombre, apellido)), {
+            nombre: nombre,
+            apellido: apellido
         });
+        cerrarFormulario();
+        await cargarJovenes();
+    } catch (error) {
+        console.error("Error al guardar joven:", error);
+        alert("No se pudo guardar el joven.");
     }
-    guardarJovenes(jovenes);
-    cerrarFormulario();
-    dibujarLista();
 });
 
-dibujarLista();
+// Verifica sesión activa antes de cargar la lista
+onAuthStateChanged(auth, function (user) {
+    if (!user) {
+        window.location.href = "../index.html";
+        return;
+    }
+    cargarJovenes();
+});
