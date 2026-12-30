@@ -44,9 +44,9 @@ function formatearFecha(fechaTexto) {
 // Carga todos los jóvenes registrados en la colección "usuarios" de Firestore
 async function cargarJovenes() {
     lista.replaceChildren();
-    const cargando = document.createElement("p");
-    cargando.className = "lista-vacia";
-    cargando.textContent = "Cargando jóvenes...";
+    const cargando = document.createElement("div");
+    cargando.className = "cargando";
+    cargando.innerHTML = '<span class="spinner" aria-hidden="true"></span><span>Cargando jóvenes...</span>';
     lista.appendChild(cargando);
 
     try {

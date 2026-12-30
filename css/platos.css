@@ -1,0 +1,349 @@
+/* ===== Platos únicos: detalle y venta ===== */
+
+.plato-cabecera {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 14px;
+}
+
+.plato-volver {
+    width: 38px;
+    height: 38px;
+    border-radius: 10px;
+    border: 1px solid var(--cafe-medio);
+    background: var(--cafe-oscuro);
+    color: var(--beige);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    text-decoration: none;
+    flex-shrink: 0;
+    transition: border-color 0.2s ease;
+}
+
+.plato-volver:hover {
+    border-color: var(--arena);
+    color: var(--beige);
+}
+
+.plato-volver svg {
+    width: 18px;
+    height: 18px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.plato-subtitulo {
+    color: var(--arena);
+    font-size: 0.85rem;
+    margin: 0 0 16px;
+}
+
+/* Tarjetas de resumen */
+.plato-card {
+    background: var(--cafe-oscuro);
+    border: 1px solid var(--cafe-medio);
+    border-radius: 16px;
+    padding: 16px;
+    margin-bottom: 12px;
+}
+
+.plato-resumen-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.plato-metricas {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    text-align: center;
+}
+
+.plato-metrica__etiqueta {
+    display: block;
+    font-size: 0.78rem;
+    color: var(--arena);
+    margin-bottom: 2px;
+}
+
+.plato-metrica__valor {
+    display: block;
+    font-size: 1.55rem;
+    font-weight: 700;
+    color: var(--beige);
+    line-height: 1.15;
+    font-variant-numeric: tabular-nums;
+}
+
+.plato-btn-editar {
+    border: 1px solid var(--arena);
+    background: transparent;
+    color: var(--beige);
+    border-radius: 999px;
+    padding: 8px 16px;
+    font-family: var(--fuente);
+    font-size: 0.85rem;
+    font-weight: 600;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.plato-btn-editar:hover {
+    background: var(--arena);
+    color: var(--cafe-muy-oscuro);
+}
+
+/* Desglose de dinero */
+.plato-dinero-titulo {
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--beige);
+    margin-bottom: 10px;
+}
+
+.plato-dinero-fila {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.9rem;
+    color: var(--beige);
+    padding: 4px 0;
+    font-variant-numeric: tabular-nums;
+}
+
+.plato-dinero-fila span:first-child {
+    color: var(--arena);
+}
+
+/* Filtros tipo píldora */
+.plato-filtros {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 16px 0;
+}
+
+.plato-filtro {
+    border: 1px solid var(--cafe-medio);
+    background: transparent;
+    color: var(--beige);
+    border-radius: 999px;
+    padding: 7px 14px;
+    font-family: var(--fuente);
+    font-size: 0.82rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+
+.plato-filtro--activo {
+    background: var(--arena);
+    border-color: var(--arena);
+    color: var(--cafe-muy-oscuro);
+    font-weight: 700;
+}
+
+/* Lista de pedidos */
+.pedidos-lista {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-bottom: 20px;
+}
+
+.pedido-card {
+    background: var(--cafe-oscuro);
+    border: 1px solid var(--cafe-medio);
+    border-radius: 14px;
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.pedido-card__top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 10px;
+}
+
+.pedido-card__nombre {
+    font-size: 0.98rem;
+    font-weight: 700;
+    color: var(--beige);
+}
+
+.pedido-card__detalle {
+    font-size: 0.8rem;
+    color: var(--arena);
+    margin-top: 2px;
+}
+
+.pedido-card__monto {
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: var(--beige);
+    white-space: nowrap;
+}
+
+.pedido-card__acciones {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.pedido-btn {
+    border: 1px solid var(--cafe-medio);
+    background: var(--cafe-muy-oscuro);
+    color: var(--beige);
+    border-radius: 8px;
+    padding: 6px 10px;
+    font-family: var(--fuente);
+    font-size: 0.78rem;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.pedido-btn:hover {
+    border-color: var(--arena);
+}
+
+.pedido-btn--principal {
+    background: var(--arena);
+    border-color: var(--arena);
+    color: var(--cafe-muy-oscuro);
+    font-weight: 700;
+}
+
+/* ===== Pantalla vender plato único ===== */
+.vender-activo {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+}
+
+.vender-activo__etiqueta {
+    display: block;
+    font-size: 0.75rem;
+    color: var(--arena);
+}
+
+.vender-activo__nombre {
+    display: block;
+    font-size: 1.15rem;
+    font-weight: 700;
+    color: var(--beige);
+    margin: 2px 0;
+}
+
+.vender-activo__sub {
+    display: block;
+    font-size: 0.8rem;
+    color: var(--arena);
+}
+
+.vender-activo__valor {
+    text-align: right;
+    flex-shrink: 0;
+}
+
+.vender-activo__precio {
+    display: block;
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: var(--beige);
+}
+
+.vender-stepper {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+}
+
+.vender-stepper__controles {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+}
+
+.vender-stepper__btn {
+    width: 38px;
+    height: 38px;
+    border-radius: 10px;
+    border: 1px solid var(--cafe-medio);
+    background: var(--cafe-muy-oscuro);
+    color: var(--beige);
+    font-family: var(--fuente);
+    font-size: 1.2rem;
+    font-weight: 700;
+    line-height: 1;
+    cursor: pointer;
+}
+
+.vender-stepper__btn:hover {
+    border-color: var(--arena);
+}
+
+.vender-stepper__num {
+    min-width: 24px;
+    text-align: center;
+    font-size: 1.2rem;
+    font-weight: 700;
+    color: var(--beige);
+}
+
+.pago-opciones {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+}
+
+.pago-opcion {
+    border: 1px solid var(--cafe-medio);
+    background: var(--cafe-oscuro);
+    color: var(--beige);
+    border-radius: 10px;
+    padding: 11px 8px;
+    font-family: var(--fuente);
+    font-size: 0.88rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+
+.pago-opcion--activo {
+    background: var(--arena);
+    border-color: var(--arena);
+    color: var(--cafe-muy-oscuro);
+    font-weight: 700;
+}
+
+.vender-total__fila {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 14px;
+}
+
+.vender-total__etiqueta {
+    font-size: 0.95rem;
+    color: var(--beige);
+}
+
+.vender-total__monto {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: var(--beige);
+    font-variant-numeric: tabular-nums;
+}

@@ -5,15 +5,62 @@ import { collection, doc, getDoc, getDocs } from "https://www.gstatic.com/fireba
 
 const bienvenidaUsuario = document.getElementById("bienvenida-usuario");
 
-// Listas de datos
-const actividades = obtenerActividades();
+// Listas de datos (cargadas desde Firestore)
+let actividades = [];
 let jovenes = [];
 
-// Carga los jóvenes registrados en Firestore para mostrar sus cumpleaños en el calendario
-async function cargarJovenesCalendario() {
+// Carga las actividades y los jóvenes registrados desde Firestore
+async function cargarDatosCalendario() {
+    const listaAct = document.getElementById("lista-actividades");
+    if (listaAct) {
+        listaAct.replaceChildren();
+        const cargando = document.createElement("div");
+        cargando.className = "cargando";
+        cargando.innerHTML = '<span class="spinner" aria-hidden="true"></span><span>Cargando actividades...</span>';
+        listaAct.appendChild(cargando);
+    }
+
     try {
-        const snapshot = await getDocs(collection(db, "usuarios"));
-        jovenes = snapshot.docs.map(docSnap => {
+        const [snapActividades, snapUsuarios] = await Promise.all([
+            getDocs(collection(db, "actividades")),
+            getDocs(collection(db, "usuarios"))
+        ]);
+
+        const actividadesDb = snapActividades.docs.map(docSnap => ({
+            id: docSnap.id,
+            ...docSnap.data()
+        }));
+
+        // Incluye las marcas de rifas guardadas en datos.js / localStorage (una sola por rifa)
+        const rifas = obtenerRifas();
+        const rifasVistas = new Set();
+        const marcasRifas = obtenerActividades()
+            .filter(a => a.tipo === "rifa")
+            .reduce((acc, a) => {
+                const rifa = rifas.find(r => a.id === r.id + 1 || a.id === r.id + 2);
+                if (!rifa) {
+                    acc.push(a);
+                    return acc;
+                }
+                if (rifasVistas.has(rifa.id)) return acc;
+                rifasVistas.add(rifa.id);
+
+                const premio = (rifa.premio || "").trim();
+                const nombre = premio
+                    ? (/^rifa\b/i.test(premio) ? premio : "Rifa " + premio)
+                    : "Rifa " + fechaCorta(rifa.fecha);
+
+                acc.push({
+                    ...a,
+                    fecha: rifa.ventaInicio || a.fecha,
+                    titulo: nombre,
+                    detalle: "Inicio: " + fechaCorta(rifa.ventaInicio) + " · Hasta: " + fechaCorta(rifa.ventaFin)
+                });
+                return acc;
+            }, []);
+        actividades = actividadesDb.concat(marcasRifas);
+
+        jovenes = snapUsuarios.docs.map(docSnap => {
             const data = docSnap.data();
             return {
                 id: docSnap.id,
@@ -22,10 +69,11 @@ async function cargarJovenesCalendario() {
                 nacimiento: data.fechaNacimiento || data.nacimiento || ""
             };
         });
+
         guardarJovenes(jovenes);
         dibujar();
     } catch (error) {
-        console.error("Error al cargar jóvenes en calendario:", error);
+        console.error("Error al cargar datos del calendario:", error);
     }
 }
 
@@ -48,7 +96,7 @@ onAuthStateChanged(auth, async (user) => {
             bienvenidaUsuario.textContent = "Bienvenid@ " + datos.nombre + "!";
         }
 
-        await cargarJovenesCalendario();
+        await cargarDatosCalendario();
     } catch (error) {
         console.error("Error al cargar perfil de usuario:", error);
     }
@@ -161,6 +209,7 @@ function cumplesDelMes() {
 // ----- metadatos visuales por tipo de actividad -----
 const INFO_TIPO = {
     reunion: { etiqueta: "Culto", clase: "actividad--reunion", icono: "usuarios" },
+    "culto-iglesia": { etiqueta: "Culto iglesia", clase: "actividad--reunion", icono: "usuarios" },
     vigilia: { etiqueta: "Vigilia", clase: "actividad--vigilia", icono: "luna" },
     salida: { etiqueta: "Salida", clase: "actividad--salida", icono: "pin" },
     discipulado: { etiqueta: "Discipulado", clase: "actividad--discipulado", icono: "libro" },
@@ -321,7 +370,7 @@ function dibujarLista() {
         }
 
         // al presionar una actividad se abre su asistencia
-        if (["reunion", "vigilia", "salida", "discipulado", "retiro"].includes(a.tipo)) {
+        if (["reunion", "culto-iglesia", "vigilia", "salida", "discipulado", "retiro"].includes(a.tipo)) {
             tarjeta.addEventListener("click", function () {
                 location.href = "asistencia.html?id=" + a.id;
             });

@@ -7,8 +7,9 @@ const campo = idCampo => document.getElementById(idCampo);
 if (rifa) {
     campo("titulo-rifa").textContent = "Rifa " + fechaCorta(rifa.fecha);
 
+    const encargadosIds = (rifa.encargados || []).map(String);
     const encargados = obtenerJovenes()
-        .filter(j => rifa.encargados.includes(j.id))
+        .filter(j => encargadosIds.includes(String(j.id)))
         .map(nombreCompleto);
     const info = campo("info-rifa");
     info.style.whiteSpace = "pre-line";
@@ -37,8 +38,9 @@ if (rifa) {
 const ventana = new bootstrap.Modal(campo("ventana-venta"));
 let numeroElegido = null;
 
+const encargadosRifaIds = rifa ? (rifa.encargados || []).map(String) : [];
 obtenerJovenes()
-    .filter(j => rifa.encargados.includes(j.id))
+    .filter(j => encargadosRifaIds.includes(String(j.id)))
     .forEach(j => campo("vendedor").add(new Option(nombreCompleto(j), j.id)));
 
 function pintarNumeros() {
@@ -96,7 +98,7 @@ campo("form-venta").addEventListener("submit", function (e) {
             numero: numeroElegido,
             comprador: campo("comprador").value.trim(),
             pago: campo("pago").value,
-            vendedor: Number(campo("vendedor").value)
+            vendedor: campo("vendedor").value
         });
     }
     guardarCambios();

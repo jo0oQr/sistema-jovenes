@@ -45,6 +45,8 @@
 .btn-numero.vendido {
     background: var(--arena);
     color: var(--cafe-muy-oscuro);
+    font-family: var(--fuente);
+    font-weight: 700;
 }
 
 .btn-numero.pendiente {

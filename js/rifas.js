@@ -28,7 +28,7 @@ if (rifaEditar) {
         document.getElementById(idCampo).value = rifaEditar[campos[idCampo]];
     }
     document.querySelectorAll('input[name="encargado"]').forEach(function (c) {
-        c.checked = rifaEditar.encargados.includes(Number(c.value));
+        c.checked = rifaEditar.encargados.map(String).includes(String(c.value));
     });
     document.querySelector(".encabezado h1").textContent = "Editar rifa";
 
@@ -66,7 +66,7 @@ formRifa.addEventListener("submit", function (e) {
         premio: valor("premio"),
         precio: Number(valor("precio")),
         cantidad: Number(valor("cantidad")),
-        encargados: Array.from(marcadas).map(c => Number(c.value)),
+        encargados: Array.from(marcadas).map(c => c.value),
         numeros: rifaEditar ? rifaEditar.numeros : [] // no se pierden las ventas
     };
 

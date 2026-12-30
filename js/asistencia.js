@@ -1,37 +1,101 @@
-// ===== Detalle de una actividad =====
-const id = Number(new URLSearchParams(location.search).get("id"));
-const actividad = obtenerActividades().find(a => a.id === id);
+// ===== Detalle de una actividad (conectado a Firestore) =====
+import { auth, db } from "./firebase.js";
+import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import {
+    collection,
+    doc,
+    getDoc,
+    getDocs,
+    updateDoc,
+    deleteDoc
+} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+const id = new URLSearchParams(location.search).get("id");
 const lista = document.getElementById("lista-asistencia");
+const botonEditar = document.getElementById("btn-editar");
+
+let actividad = null;
+let jovenes = [];
+let editando = false;
 
 const NOMBRES = {
     reunion: "Culto de jóvenes",
+    "culto-iglesia": "Culto iglesia",
     vigilia: "Vigilia",
     salida: "Salida",
     discipulado: "Discipulado",
     retiro: "Retiro"
 };
 
-if (!actividad) {
-    location.href = "calendario.html";
-} else {
-    document.getElementById("titulo").textContent = NOMBRES[actividad.tipo] || actividad.titulo;
-    document.getElementById("info").textContent =
-        fechaCorta(actividad.fecha) + (actividad.tema ? " - Tema: " + actividad.tema : "");
-
-    // los encargados se muestran solo en culto de jóvenes y vigilia
-    if (actividad.tipo === "reunion" || actividad.tipo === "vigilia") {
-        document.getElementById("bloque-encargados").hidden = false;
-        document.getElementById("encargados").textContent =
-            (actividad.encargados || []).join(", ") || "Sin encargados";
+async function cargarActividad() {
+    if (!id) {
+        location.href = "calendario.html";
+        return;
     }
 
-    dibujarLista(false);
+    lista.replaceChildren();
+    const cargando = document.createElement("div");
+    cargando.className = "cargando";
+    cargando.innerHTML = '<span class="spinner" aria-hidden="true"></span><span>Cargando actividad...</span>';
+    lista.appendChild(cargando);
+
+    try {
+        const [snapActividad, snapUsuarios] = await Promise.all([
+            getDoc(doc(db, "actividades", id)),
+            getDocs(collection(db, "usuarios"))
+        ]);
+
+        if (!snapActividad.exists()) {
+            location.href = "calendario.html";
+            return;
+        }
+
+        actividad = { id: snapActividad.id, ...snapActividad.data() };
+        jovenes = snapUsuarios.docs.map(docSnap => {
+            const data = docSnap.data();
+            return {
+                id: docSnap.id,
+                nombre: data.nombre || "",
+                apellido: data.apellido || ""
+            };
+        });
+        jovenes.sort((a, b) => nombreCompleto(a).localeCompare(nombreCompleto(b), "es"));
+
+        document.getElementById("titulo").textContent = NOMBRES[actividad.tipo] || actividad.titulo;
+        document.getElementById("info").textContent =
+            fechaCorta(actividad.fecha) + (actividad.tema ? " - Tema: " + actividad.tema : "");
+
+        // los encargados se muestran en culto de jóvenes, vigilia y culto iglesia
+        if (actividad.tipo === "reunion" || actividad.tipo === "vigilia") {
+            document.getElementById("bloque-encargados").hidden = false;
+            document.getElementById("encargados").textContent =
+                (actividad.encargados || []).join(", ") || "Sin encargados";
+        } else if (actividad.tipo === "culto-iglesia") {
+            document.getElementById("bloque-encargados").hidden = false;
+            const coord = (actividad.coordinadores || []).join(", ") || "Sin asignar";
+            const pred = (actividad.predicadores || []).join(", ") || "Sin asignar";
+            document.getElementById("encargados").textContent =
+                "Coordina: " + coord + " · Predica: " + pred;
+
+            // En Culto iglesia no se registra asistencia
+            document.getElementById("bloque-asistencia").hidden = true;
+            botonEditar.hidden = true;
+        }
+
+        if (actividad.tipo !== "culto-iglesia") {
+            dibujarLista(false);
+            dibujarNoInscritos();
+        }
+    } catch (error) {
+        console.error("Error al cargar actividad:", error);
+        location.href = "calendario.html";
+    }
 }
 
 // muestra la lista: solo lectura, o con opciones para editar
-function dibujarLista(editando) {
+function dibujarLista(modoEdicion) {
+    if (!actividad) return;
     const guardada = actividad.asistencia || {};
-    const jovenes = obtenerJovenes();
     lista.replaceChildren();
 
     jovenes.forEach(function (joven) {
@@ -42,7 +106,7 @@ function dibujarLista(editando) {
         nombre.textContent = nombreCompleto(joven);
 
         let estado;
-        if (editando) {
+        if (modoEdicion) {
             estado = document.createElement("select");
             estado.dataset.joven = joven.id;
             estado.add(new Option("Sin marcar", ""));
@@ -62,41 +126,60 @@ function dibujarLista(editando) {
 }
 
 // Editar asistencia: el mismo botón después sirve para guardar
-const botonEditar = document.getElementById("btn-editar");
-let editando = false;
+botonEditar.addEventListener("click", async function () {
+    if (!actividad) return;
 
-botonEditar.addEventListener("click", function () {
     if (editando) {
         const asistencia = {};
         lista.querySelectorAll("select").forEach(function (s) {
             if (s.value) asistencia[s.dataset.joven] = s.value;
         });
-        guardarAsistencia(actividad.id, asistencia);
-        actividad.asistencia = asistencia;
+
+        try {
+            await updateDoc(doc(db, "actividades", actividad.id), { asistencia });
+            actividad.asistencia = asistencia;
+        } catch (error) {
+            console.error("Error al guardar asistencia:", error);
+            alert("No se pudo guardar la asistencia.");
+            return;
+        }
     }
+
     editando = !editando;
     botonEditar.textContent = editando ? "Guardar asistencia" : "Editar asistencia";
     dibujarLista(editando);
 
     // después de guardar se pregunta por los jóvenes no inscritos
     if (!editando && Object.keys(actividad.asistencia || {}).length > 0) {
-        preguntarNoInscritos(actividad.noInscritos || [], function (nombres) {
-            actividad.noInscritos = nombres;
-            guardarNoInscritos(actividad.id, nombres);
-            dibujarNoInscritos();
+        preguntarNoInscritos(actividad.noInscritos || [], async function (nombres) {
+            try {
+                await updateDoc(doc(db, "actividades", actividad.id), { noInscritos: nombres });
+                actividad.noInscritos = nombres;
+                dibujarNoInscritos();
+            } catch (error) {
+                console.error("Error al guardar no inscritos:", error);
+            }
         });
     }
 });
 
 // Borrar actividad: primero pregunta
-document.getElementById("btn-borrar").addEventListener("click", function () {
+document.getElementById("btn-borrar").addEventListener("click", async function () {
+    if (!actividad) return;
     if (!confirm("¿Borrar esta actividad y su asistencia?")) return;
-    borrarActividad(actividad.id);
-    location.href = "calendario.html";
+
+    try {
+        await deleteDoc(doc(db, "actividades", actividad.id));
+        location.href = "calendario.html";
+    } catch (error) {
+        console.error("Error al borrar actividad:", error);
+        alert("No se pudo borrar la actividad.");
+    }
 });
 
 // muestra los no inscritos; si no hay ninguno, el cuadro no aparece
 function dibujarNoInscritos() {
+    if (!actividad) return;
     const nombres = actividad.noInscritos || [];
     const listaNombres = document.getElementById("lista-no-inscritos");
     listaNombres.replaceChildren();
@@ -108,4 +191,10 @@ function dibujarNoInscritos() {
     document.getElementById("bloque-no-inscritos").hidden = nombres.length === 0;
 }
 
-if (actividad) dibujarNoInscritos();
+onAuthStateChanged(auth, function (user) {
+    if (!user) {
+        window.location.href = "../index.html";
+        return;
+    }
+    cargarActividad();
+});

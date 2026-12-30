@@ -29,6 +29,7 @@
                 <legend>Tipo de actividad</legend>
                 <div class="tipos">
                     <label><input type="radio" name="tipo" value="reunion" checked><span>Culto de jovenes</span></label>
+                    <label><input type="radio" name="tipo" value="culto-iglesia"><span>Culto iglesia</span></label>
                     <label><input type="radio" name="tipo" value="vigilia"><span>Vigilia</span></label>
                     <label><input type="radio" name="tipo" value="salida"><span>Salida</span></label>
                     <label><input type="radio" name="tipo" value="discipulado"><span>Discipulado</span></label>
@@ -67,7 +68,7 @@
                 <input type="text" id="tema" name="tema" placeholder="Ej. Identidad en Cristo" required>
             </div>
 
-            <div class="campo" data-tipos="salida discipulado retiro">
+            <div class="campo" data-tipos="salida retiro">
                 <label for="lugar">Lugar</label>
                 <input type="text" id="lugar" name="lugar" placeholder="Ej. Parque Central" required>
             </div>
@@ -77,18 +78,28 @@
                 <input type="text" id="encuentro" name="encuentro" placeholder="Ej. Puerta de la iglesia" required>
             </div>
 
-            <div class="campo" data-tipos="retiro">
-                <label for="costo">Aporte / costo (opcional)</label>
+            <div class="campo" data-tipos="salida retiro">
+                <label for="costo">Aporte / costo $ (opcional)</label>
                 <input type="number" id="costo" name="costo" min="0" step="100" placeholder="Ej. 15000">
             </div>
 
             <!-- los botones los dibuja nueva-actividad.js -->
-            <fieldset class="campo">
+            <fieldset class="campo" data-tipos="reunion vigilia salida retiro">
                 <legend>Encargados</legend>
                 <div class="chips" id="chips"></div>
             </fieldset>
 
-            <div class="campo">
+            <fieldset class="campo" data-tipos="culto-iglesia">
+                <legend>Encargado de coordinar</legend>
+                <div class="chips" id="chips-coordinar"></div>
+            </fieldset>
+
+            <fieldset class="campo" data-tipos="culto-iglesia">
+                <legend>Encargado de predicar</legend>
+                <div class="chips" id="chips-predicar"></div>
+            </fieldset>
+
+            <div class="campo" data-tipos="reunion vigilia salida discipulado retiro">
                 <button class="boton" type="button" id="btn-asistencia">Registrar asistencia</button>
                 <div id="lista-asistencia" hidden></div>
             </div>
@@ -103,7 +114,7 @@
     <script src="../js/navbar.js"></script>
     <script src="../js/datos.js"></script>
     <script src="../js/no-inscritos.js"></script>
-    <script src="../js/nueva-actividad.js"></script>
+    <script type="module" src="../js/nueva-actividad.js"></script>
 </body>
 
 </html>

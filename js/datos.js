@@ -101,15 +101,16 @@ function guardarRifa(rifa) {
     else rifas[posicion] = rifa;
     localStorage.setItem(CLAVE_RIFAS, JSON.stringify(rifas));
 
-    const nombre = "Rifa " + fechaCorta(rifa.fecha);
+    const premio = (rifa.premio || "").trim();
+    const nombre = premio
+        ? (/^rifa\b/i.test(premio) ? premio : "Rifa " + premio)
+        : "Rifa " + fechaCorta(rifa.fecha);
     // saca las marcas anteriores para no repetirlas
     const actividades = obtenerActividades()
         .filter(a => a.id !== rifa.id + 1 && a.id !== rifa.id + 2);
     actividades.push(
         { id: rifa.id + 1, tipo: "rifa", fecha: rifa.ventaInicio,
-          titulo: "Inicio de venta: " + nombre, detalle: "Se vende hasta el " + fechaCorta(rifa.ventaFin) },
-        { id: rifa.id + 2, tipo: "rifa", fecha: rifa.fecha,
-          titulo: nombre, detalle: "Premio: " + rifa.premio }
+          titulo: nombre, detalle: "Inicio: " + fechaCorta(rifa.ventaInicio) + " · Hasta: " + fechaCorta(rifa.ventaFin) }
     );
     localStorage.setItem(CLAVE_ACTIVIDADES, JSON.stringify(actividades));
 }

@@ -120,8 +120,16 @@
     font-variant-numeric: tabular-nums;
 }
 
+.tesoreria-resumen__valor--efectivo {
+    color: #8FA876;
+}
+
+.tesoreria-resumen__valor--transferencia {
+    color: #7DA8C3;
+}
+
 .tesoreria-resumen__valor--pendiente {
-    color: var(--arena);
+    color: #D9A05B;
 }
 
 /* Sección de ingresos por concepto */

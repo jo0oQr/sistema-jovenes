@@ -108,8 +108,9 @@ body {
     border: none;
     border-radius: 10px;
     padding: 10px 14px;
+    font-family: var(--fuente);
     font-size: 0.9rem;
-    font-weight: 600;
+    font-weight: 700;
     cursor: pointer;
     text-decoration: none;
 }
@@ -194,4 +195,32 @@ a:focus-visible {
     stroke-width: 1.8;
     stroke-linecap: round;
     stroke-linejoin: round;
+}
+
+/* ===== Indicador de carga (spinner) ===== */
+.cargando {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    padding: 28px 16px;
+    color: var(--arena);
+    font-size: 0.88rem;
+    text-align: center;
+}
+
+.spinner {
+    width: 30px;
+    height: 30px;
+    border: 3px solid rgba(168, 132, 98, 0.22);
+    border-top-color: var(--arena);
+    border-radius: 50%;
+    animation: girarSpinner 0.75s linear infinite;
+}
+
+@keyframes girarSpinner {
+    to {
+        transform: rotate(360deg);
+    }
 }

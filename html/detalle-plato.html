@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="es" data-bs-theme="dark">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Detalle plato único</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="../css/estilos.css">
+    <link rel="stylesheet" href="../css/ventas.css">
+    <link rel="stylesheet" href="../css/rifas.css">
+    <link rel="stylesheet" href="../css/platos.css">
+    <link rel="icon" type="image/png" href="../assets/img/icon-192.png">
+    <link rel="apple-touch-icon" href="../assets/img/icon-192.png">
+    <meta name="theme-color" content="#1A120E">
+    <link rel="manifest" href="../manifest.json">
+</head>
+
+<body>
+    <main class="pantalla">
+
+        <!-- barra superior de la app -->
+        <div class="barra-superior">
+            <img class="barra-superior__logo" src="../assets/img/logo-iglesia.webp" alt="Logo El Arca">
+            <span class="barra-superior__nombre">El Arca Jóvenes</span>
+        </div>
+
+        <!-- encabezado con volver y título del plato -->
+        <div class="plato-cabecera">
+            <a class="plato-volver" href="platos.html" aria-label="Volver a platos únicos">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M19 12H5M12 19l-7-7 7-7" />
+                </svg>
+            </a>
+            <h1 class="mb-0" id="titulo-plato">Platos únicos</h1>
+        </div>
+        <p class="plato-subtitulo" id="subtitulo-venta"></p>
+
+        <!-- tarjeta valor, cupo total y editar -->
+        <section class="plato-card plato-resumen-top">
+            <div>
+                <span class="plato-metrica__etiqueta">Valor del plato</span>
+                <span class="plato-metrica__valor" id="valor-plato">$0</span>
+            </div>
+            <div>
+                <span class="plato-metrica__etiqueta">Cupo total</span>
+                <span class="plato-metrica__valor" id="cupo-total">0</span>
+            </div>
+            <button type="button" class="plato-btn-editar" id="btn-editar-plato">Editar</button>
+        </section>
+
+        <!-- tarjeta vendidos, entregados, por entregar -->
+        <section class="plato-card plato-metricas">
+            <div>
+                <span class="plato-metrica__etiqueta">Vendidos</span>
+                <span class="plato-metrica__valor" id="total-vendidos">0</span>
+            </div>
+            <div>
+                <span class="plato-metrica__etiqueta">Entregados</span>
+                <span class="plato-metrica__valor" id="total-entregados">0</span>
+            </div>
+            <div>
+                <span class="plato-metrica__etiqueta">Por entregar</span>
+                <span class="plato-metrica__valor" id="total-por-entregar">0</span>
+            </div>
+        </section>
+
+        <!-- tarjeta dinero recaudado -->
+        <section class="plato-card">
+            <div class="plato-dinero-titulo" id="dinero-recaudado">Dinero recaudado · $0</div>
+            <div class="plato-dinero-fila">
+                <span>Efectivo</span>
+                <span id="monto-efectivo">$0</span>
+            </div>
+            <div class="plato-dinero-fila">
+                <span>Transferencia</span>
+                <span id="monto-transferencia">$0</span>
+            </div>
+            <div class="plato-dinero-fila">
+                <span id="etiqueta-pendiente">Pendiente (0 platos)</span>
+                <span id="monto-pendiente">$0</span>
+            </div>
+        </section>
+
+        <!-- filtros de pedidos -->
+        <div class="plato-filtros" id="filtros-pedidos">
+            <button type="button" class="plato-filtro plato-filtro--activo" data-filtro="por-entregar" id="filtro-por-entregar">Por entregar (0)</button>
+            <button type="button" class="plato-filtro" data-filtro="parcial" id="filtro-parcial">Parcial (0)</button>
+            <button type="button" class="plato-filtro" data-filtro="entregados" id="filtro-entregados">Entregados (0)</button>
+            <button type="button" class="plato-filtro" data-filtro="todos" id="filtro-todos">Todos</button>
+        </div>
+
+        <!-- listado de pedidos -->
+        <div class="pedidos-lista" id="lista-pedidos"></div>
+
+        <!-- botón final para registrar compra -->
+        <div class="d-grid">
+            <a class="btn btn-lg btn-venta" id="btn-registrar-compra" href="vender-plato.html">Registrar compra</a>
+        </div>
+
+    </main>
+
+    <!-- modal editar valor y cupo total -->
+    <div class="modal fade" id="modal-editar-plato" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <form class="modal-content" id="form-editar-plato">
+                <div class="modal-header">
+                    <h2 class="modal-title fs-5">Editar plato único</h2>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+                </div>
+                <div class="modal-body row g-3">
+                    <div class="col-6">
+                        <label class="form-label" for="edit-precio">Valor del plato ($)</label>
+                        <input type="number" min="1" class="form-control" id="edit-precio" required>
+                    </div>
+                    <div class="col-6">
+                        <label class="form-label" for="edit-cantidad">Cupo total</label>
+                        <input type="number" min="1" class="form-control" id="edit-cantidad" required>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-numero" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="submit" class="btn btn-venta">Guardar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- menú inferior (componente) -->
+    <nav id="nav-inferior" data-activa="ventas"></nav>
+    <script src="../js/navbar.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script type="module" src="../js/detalle-plato.js"></script>
+</body>
+
+</html>

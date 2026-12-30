@@ -16,7 +16,39 @@ const CLAVE_TOTAL_MANUAL = "sj_total_general_manual";
 let totalAutomaticoActual = 0;
 
 function formatoPesos(monto) {
-    return "$" + monto.toLocaleString("es-CL");
+    return "$" + Math.round(monto).toLocaleString("es-CL");
+}
+
+// Anima un monto desde 0 hasta su valor final con curva suave
+function animarMonto(elemento, destino, duracion = 1600) {
+    const valorFinal = Math.max(0, Number(destino) || 0);
+    if (elemento._animacionId) {
+        cancelAnimationFrame(elemento._animacionId);
+        elemento._animacionId = null;
+    }
+
+    const reducirMovimiento = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (valorFinal === 0 || reducirMovimiento) {
+        elemento.textContent = formatoPesos(valorFinal);
+        return;
+    }
+
+    const inicio = performance.now();
+    function paso(ahora) {
+        const progreso = Math.min(1, (ahora - inicio) / duracion);
+        const suavizado = 1 - Math.pow(1 - progreso, 3);
+        elemento.textContent = formatoPesos(valorFinal * suavizado);
+
+        if (progreso < 1) {
+            elemento._animacionId = requestAnimationFrame(paso);
+        } else {
+            elemento.textContent = formatoPesos(valorFinal);
+            elemento._animacionId = null;
+        }
+    }
+
+    elemento.textContent = formatoPesos(0);
+    elemento._animacionId = requestAnimationFrame(paso);
 }
 
 function leerListaLocal(clave) {
@@ -120,6 +152,7 @@ function crearTarjetaConcepto(titulo, datos) {
         '</div>';
 
     tarjeta.querySelector(".concepto-card__titulo").textContent = titulo;
+    animarMonto(tarjeta.querySelector(".concepto-card__total"), total);
     return tarjeta;
 }
 
@@ -261,10 +294,10 @@ function dibujarTesoreria() {
     const totalManual = localStorage.getItem(CLAVE_TOTAL_MANUAL);
     const totalMostrado = totalManual !== null ? Number(totalManual) : totalAutomaticoActual;
 
-    totalGeneralEl.textContent = formatoPesos(totalMostrado);
-    totalEfectivoEl.textContent = formatoPesos(efectivo);
-    totalTransferenciaEl.textContent = formatoPesos(transferencia);
-    totalPendienteEl.textContent = formatoPesos(pendiente);
+    animarMonto(totalGeneralEl, totalMostrado);
+    animarMonto(totalEfectivoEl, efectivo);
+    animarMonto(totalTransferenciaEl, transferencia);
+    animarMonto(totalPendienteEl, pendiente);
 
     listaConceptosEl.replaceChildren(
         crearTarjetaConcepto("Rifas", rifas),
