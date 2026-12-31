@@ -2,20 +2,29 @@
 import { auth, db } from "./firebase.js";
 import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import { collection, doc, getDoc, getDocs } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-import { resolverRol, aplicarPermisosNavbar } from "./roles.js";
+import { resolverRol, aplicarPermisosNavbar, leerCache, guardarCache } from "./roles.js";
 
+const CLAVE_CACHE_CALENDARIO = "sj_cache_calendario";
 const bienvenidaUsuario = document.getElementById("bienvenida-usuario");
-let rolActual = "joven";
+let rolActual = sessionStorage.getItem("sj_rol_actual") || "joven";
 let uidActual = null;
 
-// Listas de datos (cargadas desde Firestore)
-let actividades = [];
-let jovenes = [];
+// Listas de datos (cargadas desde caché instantánea y actualizadas con Firestore)
+const cacheInicial = leerCache(CLAVE_CACHE_CALENDARIO);
+let actividades = Array.isArray(cacheInicial?.actividades) ? cacheInicial.actividades : [];
+let jovenes = Array.isArray(cacheInicial?.jovenes) ? cacheInicial.jovenes : [];
+if (bienvenidaUsuario && cacheInicial?.bienvenida) {
+    bienvenidaUsuario.textContent = cacheInicial.bienvenida;
+}
+if (rolActual !== "admin") {
+    const btnNuevaInit = document.getElementById("btn-nueva");
+    if (btnNuevaInit) btnNuevaInit.style.display = "none";
+}
 
 // Carga las actividades y los jóvenes registrados desde Firestore
 async function cargarDatosCalendario() {
     const listaAct = document.getElementById("lista-actividades");
-    if (listaAct) {
+    if (listaAct && actividades.length === 0 && jovenes.length === 0) {
         listaAct.replaceChildren();
         const cargando = document.createElement("div");
         cargando.className = "cargando";
@@ -81,6 +90,11 @@ async function cargarDatosCalendario() {
         });
 
         guardarJovenes(jovenes);
+        guardarCache(CLAVE_CACHE_CALENDARIO, {
+            actividades: actividades,
+            jovenes: jovenes,
+            bienvenida: bienvenidaUsuario ? bienvenidaUsuario.textContent : ""
+        });
         dibujar();
     } catch (error) {
         console.error("Error al cargar datos del calendario:", error);
@@ -109,6 +123,9 @@ onAuthStateChanged(auth, async (user) => {
         if (rolActual !== "admin") {
             const btnNueva = document.getElementById("btn-nueva");
             if (btnNueva) btnNueva.style.display = "none";
+        } else {
+            const btnNueva = document.getElementById("btn-nueva");
+            if (btnNueva) btnNueva.style.display = "";
         }
 
         if (bienvenidaUsuario && datos.nombre) {

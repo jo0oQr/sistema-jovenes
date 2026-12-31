@@ -7,7 +7,10 @@ import {
     getDocs,
     updateDoc
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-import { cargarRolUsuario, aplicarPermisosNavbar } from "./roles.js";
+import { cargarRolUsuario, aplicarPermisosNavbar, leerCache, guardarCache } from "./roles.js";
+
+const CLAVE_CACHE_VENTAS = "sj_cache_ventas";
+const cacheVentas = leerCache(CLAVE_CACHE_VENTAS);
 
 const tabRifas = document.getElementById("tab-rifas");
 const tabPlatos = document.getElementById("tab-platos");
@@ -17,7 +20,7 @@ const listaRifasActivas = document.getElementById("lista-rifas-activas");
 const subRifas = document.getElementById("sub-rifas");
 const subPlatos = document.getElementById("sub-platos");
 
-let rifasCache = [];
+let rifasCache = Array.isArray(cacheVentas?.rifas) ? cacheVentas.rifas : [];
 const MESES_CORTOS = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"];
 
 // convierte "2026-05-15" en "15 may 2026" o "15 may"
@@ -38,11 +41,13 @@ function tituloRifa(rifa) {
 }
 
 async function cargarVentas() {
-    listaRifasActivas.replaceChildren();
-    const cargando = document.createElement("div");
-    cargando.className = "cargando";
-    cargando.innerHTML = '<span class="spinner" aria-hidden="true"></span><span>Cargando rifas...</span>';
-    listaRifasActivas.appendChild(cargando);
+    if (rifasCache.length === 0 && !cacheVentas) {
+        listaRifasActivas.replaceChildren();
+        const cargando = document.createElement("div");
+        cargando.className = "cargando";
+        cargando.innerHTML = '<span class="spinner" aria-hidden="true"></span><span>Cargando rifas...</span>';
+        listaRifasActivas.appendChild(cargando);
+    }
 
     try {
         const [snapRifas, snapPlatos] = await Promise.all([
@@ -55,6 +60,7 @@ async function cargarVentas() {
         if (subPlatos) {
             subPlatos.textContent = totalPlatos === 1 ? "1 activo" : totalPlatos + " activos";
         }
+        guardarCache(CLAVE_CACHE_VENTAS, { rifas: rifasCache, totalPlatos: totalPlatos });
         dibujarRifasActivas();
     } catch (error) {
         console.error("Error al cargar ventas:", error);
@@ -145,6 +151,13 @@ function seleccionarTipo(tipo) {
 
 tabRifas.addEventListener("click", () => seleccionarTipo("rifas"));
 tabPlatos.addEventListener("click", () => seleccionarTipo("platos"));
+
+if (cacheVentas) {
+    if (subPlatos && typeof cacheVentas.totalPlatos === "number") {
+        subPlatos.textContent = cacheVentas.totalPlatos === 1 ? "1 activo" : cacheVentas.totalPlatos + " activos";
+    }
+    dibujarRifasActivas();
+}
 
 onAuthStateChanged(auth, async function (user) {
     if (!user) {

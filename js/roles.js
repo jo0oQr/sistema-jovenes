@@ -27,13 +27,51 @@ export function resolverRol(user, datosUsuario) {
 
 export async function cargarRolUsuario(user) {
     if (!user) return "joven";
+
+    // Si el correo ya define el rol, evita esperar una lectura extra en Firestore
+    const correo = (user.email || "").trim().toLowerCase();
+    if (CORREOS_ADMIN.includes(correo)) return "admin";
+    if (CORREOS_TESORERA.includes(correo)) return "tesorera";
+
+    try {
+        const uidCache = sessionStorage.getItem("sj_rol_uid");
+        const rolCache = sessionStorage.getItem("sj_rol_actual");
+        if (uidCache === user.uid && rolCache) {
+            return rolCache;
+        }
+    } catch (e) {
+        // ignora si sessionStorage no está disponible
+    }
+
     try {
         const snap = await getDoc(doc(db, "usuarios", user.uid));
         const datos = snap.exists() ? snap.data() : null;
-        return resolverRol(user, datos);
+        const rol = resolverRol(user, datos);
+        try {
+            sessionStorage.setItem("sj_rol_uid", user.uid);
+            sessionStorage.setItem("sj_rol_actual", rol);
+        } catch (e) {}
+        return rol;
     } catch (error) {
         console.error("Error al obtener rol:", error);
         return resolverRol(user, null);
+    }
+}
+
+export function leerCache(clave) {
+    try {
+        const raw = localStorage.getItem(clave);
+        return raw ? JSON.parse(raw) : null;
+    } catch (e) {
+        return null;
+    }
+}
+
+export function guardarCache(clave, datos) {
+    try {
+        localStorage.setItem(clave, JSON.stringify(datos));
+    } catch (e) {
+        // ignora si no hay cuota disponible
     }
 }
 

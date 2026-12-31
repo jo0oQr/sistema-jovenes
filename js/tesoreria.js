@@ -2,7 +2,10 @@
 import { auth, db } from "./firebase.js";
 import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import { collection, getDocs } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-import { cargarRolUsuario, aplicarPermisosNavbar } from "./roles.js";
+import { cargarRolUsuario, aplicarPermisosNavbar, leerCache, guardarCache } from "./roles.js";
+
+const CLAVE_CACHE_TESORERIA = "sj_cache_tesoreria";
+const cacheTesoreria = leerCache(CLAVE_CACHE_TESORERIA);
 
 const totalGeneralEl = document.getElementById("total-general");
 const totalEfectivoEl = document.getElementById("total-efectivo");
@@ -19,8 +22,9 @@ const btnCancelarTotal = document.getElementById("btn-cancelar-total");
 
 const CLAVE_TOTAL_MANUAL = "sj_total_general_manual";
 let totalAutomaticoActual = 0;
-let rifasCache = [];
-let platosCache = [];
+let rifasCache = Array.isArray(cacheTesoreria?.rifas) ? cacheTesoreria.rifas : [];
+let platosCache = Array.isArray(cacheTesoreria?.platos) ? cacheTesoreria.platos : [];
+let ultimosMontos = { total: null, efectivo: null, transferencia: null, pendiente: null };
 
 function formatoPesos(monto) {
     return "$" + monto.toLocaleString("es-CL");
@@ -291,10 +295,22 @@ function dibujarTesoreria() {
     const totalManual = localStorage.getItem(CLAVE_TOTAL_MANUAL);
     const totalMostrado = totalManual !== null ? Number(totalManual) : totalAutomaticoActual;
 
-    animarMonto(totalGeneralEl, totalMostrado);
-    animarMonto(totalEfectivoEl, efectivo);
-    animarMonto(totalTransferenciaEl, transferencia);
-    animarMonto(totalPendienteEl, pendiente);
+    if (ultimosMontos.total !== totalMostrado) {
+        animarMonto(totalGeneralEl, totalMostrado);
+        ultimosMontos.total = totalMostrado;
+    }
+    if (ultimosMontos.efectivo !== efectivo) {
+        animarMonto(totalEfectivoEl, efectivo);
+        ultimosMontos.efectivo = efectivo;
+    }
+    if (ultimosMontos.transferencia !== transferencia) {
+        animarMonto(totalTransferenciaEl, transferencia);
+        ultimosMontos.transferencia = transferencia;
+    }
+    if (ultimosMontos.pendiente !== pendiente) {
+        animarMonto(totalPendienteEl, pendiente);
+        ultimosMontos.pendiente = pendiente;
+    }
 
     listaConceptosEl.replaceChildren(
         crearTarjetaConcepto("Rifas", rifas),
@@ -347,12 +363,17 @@ async function cargarTesoreria() {
 
         rifasCache = snapRifas.docs.map(docSnap => ({ id: docSnap.id, ...docSnap.data() }));
         platosCache = snapPlatos.docs.map(docSnap => ({ id: docSnap.id, ...docSnap.data() }));
+        guardarCache(CLAVE_CACHE_TESORERIA, { rifas: rifasCache, platos: platosCache });
     } catch (error) {
         console.error("Error al cargar tesorería desde Firestore:", error);
-        rifasCache = obtenerRifas();
-        platosCache = leerListaLocal("sj_platos");
+        if (rifasCache.length === 0) rifasCache = obtenerRifas();
+        if (platosCache.length === 0) platosCache = leerListaLocal("sj_platos");
     }
 
+    dibujarTesoreria();
+}
+
+if (cacheTesoreria) {
     dibujarTesoreria();
 }
 

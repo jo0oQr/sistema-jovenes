@@ -11,9 +11,11 @@ import {
     deleteDoc,
     serverTimestamp
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-import { cargarRolUsuario, aplicarPermisosNavbar } from "./roles.js";
+import { cargarRolUsuario, aplicarPermisosNavbar, leerCache, guardarCache } from "./roles.js";
 
-let jovenes = [];
+const CLAVE_CACHE_JOVENES = "sj_cache_jovenes";
+const cacheJovenes = leerCache(CLAVE_CACHE_JOVENES);
+let jovenes = Array.isArray(cacheJovenes) ? cacheJovenes : [];
 
 const MESES_CORTO = ["ene", "feb", "mar", "abr", "may", "jun",
     "jul", "ago", "sep", "oct", "nov", "dic"];
@@ -44,11 +46,13 @@ function formatearFecha(fechaTexto) {
 
 // Carga todos los jóvenes registrados en la colección "usuarios" de Firestore
 async function cargarJovenes() {
-    lista.replaceChildren();
-    const cargando = document.createElement("div");
-    cargando.className = "cargando";
-    cargando.innerHTML = '<span class="spinner" aria-hidden="true"></span><span>Cargando jóvenes...</span>';
-    lista.appendChild(cargando);
+    if (jovenes.length === 0) {
+        lista.replaceChildren();
+        const cargando = document.createElement("div");
+        cargando.className = "cargando";
+        cargando.innerHTML = '<span class="spinner" aria-hidden="true"></span><span>Cargando jóvenes...</span>';
+        lista.appendChild(cargando);
+    }
 
     try {
         const snapshot = await getDocs(collection(db, "usuarios"));
@@ -70,8 +74,9 @@ async function cargarJovenes() {
             return nombreCompleto(a).localeCompare(nombreCompleto(b), "es");
         });
 
-        // Sincroniza caché local para otras pantallas que aún leen datos.js
+        // Sincroniza caché local para otras pantallas y carga instantánea
         guardarJovenes(jovenes);
+        guardarCache(CLAVE_CACHE_JOVENES, jovenes);
         dibujarLista();
     } catch (error) {
         console.error("Error al cargar jóvenes desde Firestore:", error);
@@ -203,6 +208,10 @@ form.addEventListener("submit", async function (e) {
         alert("No se pudo guardar el joven.");
     }
 });
+
+if (jovenes.length > 0) {
+    dibujarLista();
+}
 
 // Verifica sesión activa antes de cargar la lista
 onAuthStateChanged(auth, async function (user) {
