@@ -6,11 +6,13 @@ const CORREOS_ADMIN = [
     "cristian.crcg1@gmail.com",
     "kriistian.kira@gmail.com",
     "josefa.ayline20@gmail.com",
+    "benjaminign01@gmail.com",
 
 ];
 
 const CORREOS_TESORERA = [
     "sofiavalenzuelasil1@gmail.com",
+
 
 ];
 
@@ -95,7 +97,7 @@ export function aplicarPermisosNavbar(rol) {
     nav.querySelectorAll("a").forEach(function (enlace) {
         if (rol === "tesorera") {
             const href = enlace.getAttribute("href") || "";
-            const permitido = href.includes("calendario.html") || href.includes("tesoreria.html");
+            const permitido = href.includes("calendario.html") || href.includes("ventas.html") || href.includes("tesoreria.html");
             enlace.style.display = permitido ? "" : "none";
         } else {
             enlace.style.display = "";

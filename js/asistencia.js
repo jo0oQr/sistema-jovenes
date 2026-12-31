@@ -24,7 +24,8 @@ const NOMBRES = {
     vigilia: "Vigilia",
     salida: "Salida",
     discipulado: "Discipulado",
-    retiro: "Retiro"
+    retiro: "Retiro",
+    otra: "Otra"
 };
 
 async function cargarActividad() {
@@ -61,9 +62,14 @@ async function cargarActividad() {
         });
         jovenes.sort((a, b) => nombreCompleto(a).localeCompare(nombreCompleto(b), "es"));
 
-        document.getElementById("titulo").textContent = NOMBRES[actividad.tipo] || actividad.titulo;
+        document.getElementById("titulo").textContent =
+            actividad.tipo === "otra"
+                ? (actividad.titulo || actividad.nombreActividad || "Otra")
+                : (NOMBRES[actividad.tipo] || actividad.titulo);
         document.getElementById("info").textContent =
             fechaCorta(actividad.fecha) + (actividad.tema ? " - Tema: " + actividad.tema : "");
+
+        const sinAsistencia = actividad.tipo === "culto-iglesia" || actividad.tipo === "otra";
 
         // los encargados se muestran en culto de jóvenes, vigilia y culto iglesia
         if (actividad.tipo === "reunion" || actividad.tipo === "vigilia") {
@@ -76,13 +82,13 @@ async function cargarActividad() {
             const pred = (actividad.predicadores || []).join(", ") || "Sin asignar";
             document.getElementById("encargados").textContent =
                 "Coordina: " + coord + " · Predica: " + pred;
-
-            // En Culto iglesia no se registra asistencia
-            document.getElementById("bloque-asistencia").hidden = true;
-            botonEditar.hidden = true;
         }
 
-        if (actividad.tipo !== "culto-iglesia") {
+        if (sinAsistencia) {
+            // En Culto iglesia y Otra no se registra asistencia
+            document.getElementById("bloque-asistencia").hidden = true;
+            botonEditar.hidden = true;
+        } else {
             dibujarLista(false);
             dibujarNoInscritos();
         }

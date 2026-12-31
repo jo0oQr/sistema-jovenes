@@ -113,6 +113,8 @@ formPlato.addEventListener("submit", async function (e) {
     const fecha = document.getElementById("fecha-plato").value;
     const ventaInicio = document.getElementById("venta-inicio").value;
     const ventaFin = document.getElementById("venta-fin").value;
+    const horaInicio = document.getElementById("hora-inicio").value;
+    const horaTermino = document.getElementById("hora-termino").value;
     const precio = Number(document.getElementById("precio").value);
     const cantidad = Number(document.getElementById("cantidad").value);
 
@@ -163,6 +165,8 @@ formPlato.addEventListener("submit", async function (e) {
             fecha: fecha,
             ventaInicio: ventaInicio,
             ventaFin: ventaFin,
+            horaInicio: horaInicio,
+            horaTermino: horaTermino,
             proteina: valores.proteina,
             acompanamiento: valores.acompanamiento,
             ensalada: valores.ensalada,

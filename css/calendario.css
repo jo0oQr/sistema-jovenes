@@ -409,6 +409,22 @@ button.actividad:active {
     flex-shrink: 0;
 }
 
+.actividad__cerrada {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: rgba(217, 160, 91, 0.14);
+    border: 1px solid rgba(217, 160, 91, 0.35);
+    color: #D9A05B;
+    font-size: 0.68rem;
+    font-weight: 600;
+}
+
+.actividad--cerrada {
+    opacity: 0.8;
+}
+
 .actividad__titulo {
     display: block;
     font-size: 0.96rem;

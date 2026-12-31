@@ -23,6 +23,7 @@ const NOMBRE_TIPO = {
     salida: "salida",
     discipulado: "discipulado",
     retiro: "retiro",
+    otra: "otra actividad",
     cumpleanos: "cumpleaños"
 };
 const TITULO_TIPO = {
@@ -32,6 +33,7 @@ const TITULO_TIPO = {
     salida: "Salida",
     discipulado: "Discipulado",
     retiro: "Retiro",
+    otra: "Otra",
     cumpleanos: "Cumpleaños"
 };
 const inputFecha = document.getElementById("fecha");
@@ -145,6 +147,12 @@ function mostrarCampos() {
 form.addEventListener("change", mostrarCampos);
 
 function construirResumen(actividad) {
+    if (actividad.tipo === "otra") {
+        actividad.titulo = (actividad.nombreActividad || "").trim() || "Otra";
+        actividad.detalle = "";
+        return;
+    }
+
     const etiqueta = TITULO_TIPO[actividad.tipo] || actividad.tipo;
     const asunto = actividad.festejado || actividad.tema || actividad.lugar || "";
     actividad.titulo = asunto ? etiqueta + ": " + asunto : etiqueta;
@@ -186,6 +194,8 @@ form.addEventListener("submit", function (e) {
     if (actividad.tipo === "culto-iglesia") {
         actividad.coordinadores = obtenerChipsSeleccionados(contenedorCoordinar);
         actividad.predicadores = obtenerChipsSeleccionados(contenedorPredicar);
+        actividad.asistencia = {};
+    } else if (actividad.tipo === "otra") {
         actividad.asistencia = {};
     } else {
         actividad.asistencia = {};

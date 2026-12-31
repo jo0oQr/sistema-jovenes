@@ -38,7 +38,7 @@ function crearNav() {
     const activa = nav.dataset.activa; // lee data-activa del HTML
     const rolGuardado = sessionStorage.getItem("sj_rol_actual");
 
-    if (!rolGuardado || rolGuardado === "joven") {
+    if (rolGuardado === "joven") {
         nav.style.display = "none";
     }
 
@@ -72,7 +72,7 @@ function crearNav() {
             enlace.setAttribute("aria-current", "page");
             enlaceActivo = enlace;
         }
-        if (rolGuardado === "tesorera" && op.id !== "calendario" && op.id !== "tesoreria") {
+        if (rolGuardado === "tesorera" && op.id !== "calendario" && op.id !== "ventas" && op.id !== "tesoreria") {
             enlace.style.display = "none";
         }
         enlace.innerHTML =

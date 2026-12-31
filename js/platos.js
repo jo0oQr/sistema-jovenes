@@ -5,6 +5,7 @@ import {
     collection,
     getDocs,
     doc,
+    updateDoc,
     deleteDoc
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
@@ -74,9 +75,14 @@ function dibujarPlatos(platos) {
         const vendidos = Number(plato.vendidos) || 0;
         const total = Number(plato.cantidad) || 0;
         const porcentaje = total > 0 ? Math.min(100, Math.round((vendidos / total) * 100)) : 0;
+        const cerrado = Boolean(plato.cerrado || plato.cerrada);
 
         const tarjeta = document.createElement("article");
-        tarjeta.className = "rifa-card";
+        tarjeta.className = cerrado ? "rifa-card rifa-card--cerrada" : "rifa-card";
+
+        const opcionEstado = cerrado
+            ? ""
+            : '<li><button type="button" class="dropdown-item" data-accion="cerrar">Cerrar plato único</button></li>';
 
         tarjeta.innerHTML =
             '<div class="rifa-card__superior">' +
@@ -102,6 +108,7 @@ function dibujarPlatos(platos) {
                     '<div class="dropdown">' +
                         '<button type="button" class="rifa-card__menu" data-bs-toggle="dropdown" aria-label="Opciones">&#8942;</button>' +
                         '<ul class="dropdown-menu dropdown-menu-end">' +
+                            opcionEstado +
                             '<li><button type="button" class="dropdown-item" data-accion="borrar">Borrar</button></li>' +
                         '</ul>' +
                     '</div>' +
@@ -109,10 +116,20 @@ function dibujarPlatos(platos) {
             '</div>';
 
         tarjeta.querySelector(".rifa-card__enlace").textContent = nombre;
-        tarjeta.querySelector(".rifa-card__estado").textContent = formatoPrecio(plato.precio);
+        tarjeta.querySelector(".rifa-card__estado").textContent = cerrado
+            ? "Cerrado · " + formatoPrecio(plato.precio)
+            : formatoPrecio(plato.precio);
         tarjeta.querySelector(".rifa-card__sorteo").textContent = "Fecha del plato: " + fechaTexto(plato.fecha, true);
         tarjeta.querySelector(".rifa-card__venta").textContent =
             "Venta: " + fechaTexto(plato.ventaInicio, false) + " – " + fechaTexto(plato.ventaFin, false);
+
+        const btnCerrar = tarjeta.querySelector('[data-accion="cerrar"]');
+        if (btnCerrar) {
+            btnCerrar.addEventListener("click", async function () {
+                await updateDoc(doc(db, "platos", plato.id), { cerrado: true });
+                await cargarPlatos();
+            });
+        }
 
         tarjeta.querySelector('[data-accion="borrar"]').addEventListener("click", function () {
             platoPorBorrar = plato;

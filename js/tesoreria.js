@@ -62,9 +62,10 @@ function resumenRifa(rifa) {
 
 function estaPlatoCerrado(plato) {
     if (plato.cerrado || plato.cerrada) return true;
-    const hoy = new Date().toISOString().slice(0, 10);
     const fechaLimite = plato.ventaFin || plato.fecha;
-    return Boolean(fechaLimite && hoy > fechaLimite);
+    if (!fechaLimite) return false;
+    const limite = new Date(fechaLimite + "T" + (plato.horaTermino || "23:59:59"));
+    return new Date() >= limite;
 }
 
 // suma efectivo, transferencia y pendiente solo de rifas cerradas

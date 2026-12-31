@@ -58,6 +58,9 @@ async function cargarDatosCalendario() {
                 rifaId: docSnap.id,
                 tipo: "rifa",
                 fecha: rifa.ventaInicio || rifa.fecha,
+                fechaLimite: rifa.ventaFin || rifa.fecha,
+                horaLimite: rifa.horaTermino || "23:59:59",
+                cerrada: Boolean(rifa.cerrada),
                 titulo: nombre,
                 encargados: Array.isArray(rifa.encargados) ? rifa.encargados : [],
                 detalle: "Inicio: " + fechaCorta(rifa.ventaInicio) + " · Hasta: " + fechaCorta(rifa.ventaFin)
@@ -73,6 +76,9 @@ async function cargarDatosCalendario() {
                 platoId: docSnap.id,
                 tipo: "plato",
                 fecha: plato.ventaInicio || plato.fecha,
+                fechaLimite: plato.ventaFin || plato.fecha,
+                horaLimite: plato.horaTermino || "23:59:59",
+                cerrada: Boolean(plato.cerrado || plato.cerrada),
                 titulo: nombre,
                 detalle: "Inicio: " + fechaCorta(plato.ventaInicio) + " · Entrega: " + fechaCorta(plato.fecha)
             };
@@ -250,6 +256,7 @@ const INFO_TIPO = {
     salida: { etiqueta: "Salida", clase: "actividad--salida", icono: "pin" },
     discipulado: { etiqueta: "Discipulado", clase: "actividad--discipulado", icono: "libro" },
     retiro: { etiqueta: "Retiro", clase: "actividad--retiro", icono: "montana" },
+    otra: { etiqueta: "Otra", clase: "actividad--reunion", icono: "calendario" },
     rifa: { etiqueta: "Rifa", clase: "actividad--rifa", icono: "ticket" },
     plato: { etiqueta: "Plato único", clase: "actividad--plato", icono: "plato" },
     cumpleanos: { etiqueta: "Cumpleaños", clase: "actividad--cumple", icono: "pastel" },
@@ -330,13 +337,24 @@ function dibujarLista() {
         return;
     }
 
+function estaActividadCerrada(a) {
+    if (a.tipo === "cumple-joven" || a.tipo === "cumpleanos") return false;
+    if (a.cerrada) return true;
+    const fechaLimite = a.fechaLimite || a.fechaFin || a.fecha;
+    if (!fechaLimite) return false;
+    const horaLimite = a.horaLimite || a.horaFin || a.hora || "23:59:59";
+    const limite = new Date(fechaLimite + "T" + horaLimite);
+    return !Number.isNaN(limite.getTime()) && new Date() >= limite;
+}
+
     items.forEach(function (a) {
         const info = INFO_TIPO[a.tipo] || { etiqueta: "Actividad", clase: "actividad--reunion", icono: "calendario" };
         // los cumpleaños de los jóvenes son solo informativos (no se presionan)
         const esCumple = a.tipo === "cumple-joven";
+        const cerrada = estaActividadCerrada(a);
         const tarjeta = document.createElement(esCumple ? "div" : "button");
         if (!esCumple) tarjeta.type = "button";
-        tarjeta.className = "actividad " + info.clase;
+        tarjeta.className = "actividad " + info.clase + (cerrada ? " actividad--cerrada" : "");
 
         // bloque de fecha a la izquierda
         const fechaBox = document.createElement("div");
@@ -361,6 +379,13 @@ function dibujarLista() {
         etiqueta.className = "actividad__etiqueta";
         etiqueta.append(crearIconoSvg(info.icono), document.createTextNode(info.etiqueta));
         meta.appendChild(etiqueta);
+
+        if (cerrada) {
+            const badgeCerrada = document.createElement("span");
+            badgeCerrada.className = "actividad__cerrada";
+            badgeCerrada.textContent = "Actividad cerrada";
+            meta.appendChild(badgeCerrada);
+        }
 
         const titulo = document.createElement("strong");
         titulo.className = "actividad__titulo";
@@ -408,15 +433,15 @@ function dibujarLista() {
             }
         }
 
-        // si la tarjeta es de un plato único, solo admin puede abrir su detalle
-        if (a.tipo === "plato" && a.platoId && rolActual === "admin") {
+        // si la tarjeta es de un plato único, admin o tesorera pueden abrir su detalle
+        if (a.tipo === "plato" && a.platoId && (rolActual === "admin" || rolActual === "tesorera")) {
             tarjeta.addEventListener("click", function () {
                 location.href = "detalle-plato.html?id=" + a.platoId;
             });
         }
 
         // al presionar una actividad, solo admin abre su asistencia
-        if (["reunion", "culto-iglesia", "vigilia", "salida", "discipulado", "retiro"].includes(a.tipo) && rolActual === "admin") {
+        if (["reunion", "culto-iglesia", "vigilia", "salida", "discipulado", "retiro", "otra"].includes(a.tipo) && rolActual === "admin") {
             tarjeta.addEventListener("click", function () {
                 location.href = "asistencia.html?id=" + a.id;
             });

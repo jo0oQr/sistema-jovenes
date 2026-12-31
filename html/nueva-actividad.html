@@ -34,6 +34,7 @@
                     <label><input type="radio" name="tipo" value="salida"><span>Salida</span></label>
                     <label><input type="radio" name="tipo" value="discipulado"><span>Discipulado</span></label>
                     <label><input type="radio" name="tipo" value="retiro"><span>Retiro</span></label>
+                    <label><input type="radio" name="tipo" value="otra"><span>Otra</span></label>
                 </div>
             </fieldset>
 
@@ -61,6 +62,11 @@
                     <label for="hora-fin">Hora fin</label>
                     <input type="time" id="hora-fin" name="horaFin" required>
                 </div>
+            </div>
+
+            <div class="campo" data-tipos="otra">
+                <label for="nombre-actividad">Nombre de la actividad</label>
+                <input type="text" id="nombre-actividad" name="nombreActividad" placeholder="Ej. Noche de juegos" required>
             </div>
 
             <div class="campo" data-tipos="reunion vigilia discipulado retiro">

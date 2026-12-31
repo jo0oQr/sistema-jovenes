@@ -165,7 +165,7 @@ onAuthStateChanged(auth, async function (user) {
         return;
     }
     const rol = await cargarRolUsuario(user);
-    if (rol !== "admin") {
+    if (rol !== "admin" && rol !== "tesorera") {
         window.location.replace("./calendario.html");
         return;
     }
