@@ -6,12 +6,12 @@ const CORREOS_ADMIN = [
     "cristian.crcg1@gmail.com",
     "kriistian.kira@gmail.com",
     "josefa.ayline20@gmail.com",
-    "benjaminign01@gmail.com",
+
 ];
 
 const CORREOS_TESORERA = [
     "sofiavalenzuelasil1@gmail.com",
-    
+
 ];
 
 export function resolverRol(user, datosUsuario) {
@@ -50,7 +50,7 @@ export async function cargarRolUsuario(user) {
         try {
             sessionStorage.setItem("sj_rol_uid", user.uid);
             sessionStorage.setItem("sj_rol_actual", rol);
-        } catch (e) {}
+        } catch (e) { }
         return rol;
     } catch (error) {
         console.error("Error al obtener rol:", error);
